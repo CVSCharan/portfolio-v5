@@ -72,6 +72,13 @@ function NavLink({
       }`}
     >
       {label}
+      {/* Active indicator dot */}
+      <span
+        aria-hidden="true"
+        className={`w-1 h-1 rounded-full bg-secondary transition-opacity duration-200 ${
+          isActive ? "opacity-100" : "opacity-0"
+        }`}
+      />
     </Link>
   );
 }

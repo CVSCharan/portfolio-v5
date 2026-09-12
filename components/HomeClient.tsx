@@ -196,7 +196,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
       {/* ════════════════════════════════════════════════════
           MARQUEE TICKER
       ════════════════════════════════════════════════════ */}
-      <div className="w-full overflow-hidden border-y border-border bg-muted/20 py-3">
+      <div className="w-full overflow-hidden border-y border-border py-3">
         <div className="flex animate-marquee whitespace-nowrap">
           {marquee.map((t, i) => (
             <span
@@ -213,7 +213,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
       {/* ════════════════════════════════════════════════════
           BENTO GRID
       ════════════════════════════════════════════════════ */}
-      <section className="w-full bg-muted/25 px-5 sm:px-10 xl:px-16 py-16 md:py-24">
+      <section className="w-full border-t border-border px-5 sm:px-10 xl:px-16 py-16 md:py-24">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
 
           {/* Currently building — 2 cols */}
@@ -448,7 +448,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
       {/* ════════════════════════════════════════════════════
           PROJECTS
       ════════════════════════════════════════════════════ */}
-      <section className="w-full border-t border-border bg-muted/20 px-5 sm:px-10 xl:px-16 py-16 md:py-24">
+      <section className="w-full border-t border-border px-5 sm:px-10 xl:px-16 py-16 md:py-24">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 14 }}

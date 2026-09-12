@@ -25,25 +25,24 @@ export function ChapterHero({
   prefersReducedMotion,
   children,
 }: ChapterHeroProps) {
-  // We use spring transitions consistently across these pages
-  const springTransition = {
-    type: "spring" as const,
-    stiffness: 200,
-    damping: 20,
+  // Smooth cubic-bezier — matches the easing used across ProjectsClient, no bounce
+  const easeTransition = {
+    duration: 0.55,
+    ease: [0.25, 0.1, 0.25, 1] as [number, number, number, number],
   };
 
   // Helper for fadeUp (handles reduced motion)
   const fadeUp = (delay = 0) => ({
-    initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { ...springTransition, delay: prefersReducedMotion ? 0 : delay },
+    initial: prefersReducedMotion ? { opacity: 1 } : { opacity: 0 },
+    animate: { opacity: 1 },
+    transition: { ...easeTransition, delay: prefersReducedMotion ? 0 : delay },
   });
 
-  // Helper for reveal (handles reduced motion)
+  // Helper for reveal (handles reduced motion) — clip-from-bottom, no change
   const reveal = (delay = 0) => ({
     initial: prefersReducedMotion ? { opacity: 1 } : { y: "105%", opacity: 0 },
     animate: { y: "0%", opacity: 1 },
-    transition: { ...springTransition, delay: prefersReducedMotion ? 0 : delay },
+    transition: { ...easeTransition, delay: prefersReducedMotion ? 0 : delay },
   });
 
   return (

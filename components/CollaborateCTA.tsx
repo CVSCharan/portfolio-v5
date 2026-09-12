@@ -8,10 +8,10 @@ export function CollaborateCTA() {
   return (
     <section className="w-full border-t border-border px-5 sm:px-10 xl:px-16 py-16 md:py-24">
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
         className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-8"
       >
         <div className="max-w-xl">

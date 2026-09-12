@@ -137,7 +137,7 @@ export function AboutClient({
       {/* ════════════════════════════════════════════════════
           STORY
       ════════════════════════════════════════════════════ */}
-      <section className="w-full border-t border-border bg-muted/20 px-5 sm:px-10 xl:px-16 py-16 md:py-24">
+      <section className="w-full border-t border-border px-5 sm:px-10 xl:px-16 py-16 md:py-24">
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
