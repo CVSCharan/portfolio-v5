@@ -83,6 +83,7 @@ function revalidateAll() {
   revalidatePath("/admin");
   revalidatePath("/admin/projects");
   revalidatePath("/projects");
+  revalidatePath("/projects/[slug]", "page");
   revalidatePath("/");
 }
 

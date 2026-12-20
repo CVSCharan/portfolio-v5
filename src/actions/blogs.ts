@@ -45,6 +45,7 @@ export async function createBlog(data: {
   revalidatePath("/admin");
   revalidatePath("/admin/blogs");
   revalidatePath("/blog");
+  revalidatePath("/blog/[slug]", "page");
 }
 
 export async function updateBlog(id: number, data: {
@@ -75,6 +76,7 @@ export async function updateBlog(id: number, data: {
   revalidatePath("/admin");
   revalidatePath("/admin/blogs");
   revalidatePath("/blog");
+  revalidatePath("/blog/[slug]", "page");
 }
 
 export async function deleteBlog(id: number) {
@@ -83,4 +85,5 @@ export async function deleteBlog(id: number) {
   revalidatePath("/admin");
   revalidatePath("/admin/blogs");
   revalidatePath("/blog");
+  revalidatePath("/blog/[slug]", "page");
 }

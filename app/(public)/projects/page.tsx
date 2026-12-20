@@ -10,9 +10,10 @@ export const metadata = {
 export default async function ProjectsPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const techFilter = typeof searchParams.tech === "string" ? searchParams.tech : null;
+  const { tech } = await searchParams;
+  const techFilter = typeof tech === "string" ? tech : null;
 
   // We fetch all projects to compute the popularTechs for the filters (minimal data transfer)
   const allProjectsForTech = await db.orm.public.Project.select("techStack").all();

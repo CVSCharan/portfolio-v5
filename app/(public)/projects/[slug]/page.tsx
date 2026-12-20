@@ -2,6 +2,14 @@ import { db } from "@/src/prisma/db";
 import { notFound } from "next/navigation";
 import ProjectDetailClient from "../../../../components/ProjectDetailClient";
 
+// ISR: admin writes call revalidatePath; this is the backstop.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const projects = await db.orm.public.Project.where({ isActive: true }).all();
+  return projects.map((project) => ({ slug: project.slug }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = await db.orm.public.Project.where({ slug }).first();

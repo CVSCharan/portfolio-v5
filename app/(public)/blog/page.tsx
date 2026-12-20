@@ -7,8 +7,8 @@ export const metadata = {
   description: "Writing about software engineering, web development, AI, and more.",
 };
 
-export default async function BlogPage({ searchParams }: { searchParams: { tag?: string } }) {
-  const tag = searchParams.tag;
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
+  const { tag } = await searchParams;
   const blogs = await getPaginatedBlogs(0, 9, tag);
   const allTags = await getUniqueTags();
 

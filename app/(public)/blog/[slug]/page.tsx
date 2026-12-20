@@ -6,8 +6,17 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { TableOfContents } from "@/components/TableOfContents";
 import { ShareButtons } from "@/components/ShareButtons";
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const post = await db.orm.public.BlogPost.where({ slug: params.slug, published: true }).first();
+// ISR: admin writes call revalidatePath; this is the backstop.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const posts = await db.orm.public.BlogPost.where({ published: true }).all();
+  return posts.map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await db.orm.public.BlogPost.where({ slug, published: true }).first();
   if (!post) return { title: "Post Not Found" };
   
   return {
@@ -16,8 +25,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
-  const post = await db.orm.public.BlogPost.where({ slug: params.slug, published: true }).first();
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await db.orm.public.BlogPost.where({ slug, published: true }).first();
   
   if (!post) {
     notFound();
