@@ -1,7 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/src/lib/auth";
 import { db } from "@/src/prisma/db";
 import { fetchMicrolinkScreenshot } from "@/lib/microlink";
 import { revalidatePath } from "next/cache";
@@ -18,7 +18,7 @@ export async function regenerateProjectScreenshot(projectId: number) {
 
   await db.orm.public.Project.where({ id: projectId }).update({
     cachedScreenshotUrl: screenshotUrl,
-    screenshotUpdatedAt: new Date(),
+    screenshotUpdatedAt: new Date().toISOString(),
   });
   
   revalidatePath("/admin/projects");
