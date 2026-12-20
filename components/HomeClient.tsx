@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { useMotionPresets } from "@/lib/motion";
 import { CollaborateCTA } from "./CollaborateCTA";
 
 /* ── Types ─────────────────────────────────────────────── */
@@ -12,24 +13,6 @@ interface UserRecord { name: string | null; bio: string | null }
 interface ProjectRecord { id: number; title: string; slug: string; description: string | null; imageUrl: string | null }
 interface ExperienceRecord { id: number; title: string; company: string; period: string }
 interface BlogPostRecord { id: number; title: string; slug: string; excerpt: string | null }
-
-/* ── Stagger helper ─────────────────────────────────────── */
-function fadeUp(delay = 0) {
-  return {
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
-  };
-}
-
-/* ── Clip-reveal from bottom ─────────────────────────────── */
-function reveal(delay = 0) {
-  return {
-    initial: { y: "105%", opacity: 0 },
-    animate: { y: "0%", opacity: 1 },
-    transition: { duration: 0.75, delay, ease: "easeOut" as const },
-  };
-}
 
 const STACK = [
   "Next.js","Python","PostgreSQL","Snowflake","Prisma","LangChain",
@@ -44,6 +27,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
   latestPost?: BlogPostRecord | null;
   latestExperiment?: ProjectRecord | null;
 }) {
+  const { fadeUp, reveal, rule } = useMotionPresets();
   const name = user?.name ?? "CVS Charan";
   const bio = user?.bio ?? "I design and ship production-grade applications that fuse modern AI capabilities with thoughtful engineering — LLM integrations, data pipelines, and full-stack systems built to last.";
 
@@ -96,7 +80,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
         >
           <span className="text-label text-muted-foreground">{name}</span>
           <div className="flex items-center gap-3">
-            <span className="text-label text-muted-foreground">2024 · India</span>
+            <span className="text-label text-muted-foreground">2026 · India</span>
             <span className="inline-flex items-center gap-1.5 text-label text-muted-foreground">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
@@ -111,7 +95,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
         <div className="flex-1 flex flex-col justify-center py-16 md:py-24 pr-12 sm:pr-24 md:pr-48">
 
           {/* Two-line clip-reveal headline */}
-          <div className="text-hero">
+          <h1 className="text-hero">
             <div className="overflow-hidden">
               <motion.span {...reveal(0.1)} className="block text-foreground">
                 I build things
@@ -122,7 +106,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
                 that think.
               </motion.span>
             </div>
-          </div>
+          </h1>
 
           {/* Role line */}
           <motion.p
@@ -135,9 +119,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Rule */}
           <motion.div
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.5, ease: "easeOut" }}
+            {...rule(0.5)}
             className="mt-6 md:mt-8 h-px bg-border"
           />
 
@@ -151,9 +133,7 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Rule */}
           <motion.div
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.6, ease: "easeOut" }}
+            {...rule(0.6)}
             className="mt-6 md:mt-8 h-px bg-border"
           />
 
@@ -218,10 +198,10 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Currently building — 2 cols */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
             className="col-span-2"
           >
             <Link
@@ -247,10 +227,10 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Years */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.07 }}
+            transition={{ duration: 0.55, delay: 0.07, ease: [0.25, 0.1, 0.25, 1] }}
           >
             <div className="card h-full min-h-[150px] p-6 md:p-7 flex flex-col justify-between">
               <p className="text-label text-muted-foreground">Experience</p>
@@ -263,16 +243,16 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Available */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.12 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
           >
             <Link href="/contact" className="group card card-hover h-full min-h-[150px] p-6 md:p-7 flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
                 </span>
                 <p className="text-label text-muted-foreground">Status</p>
               </div>
@@ -284,17 +264,17 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* AI Assistant — 3 cols */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.16 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: [0.25, 0.1, 0.25, 1] }}
             className="col-span-2 md:col-span-3"
           >
             <div className="group card h-full min-h-[130px] p-6 md:p-7 flex flex-col justify-between relative overflow-hidden">
               <div className="flex items-center gap-2 relative z-10">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-muted-foreground opacity-40" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-muted-foreground opacity-60" />
                 </span>
                 <p className="text-label text-muted-foreground">Ask AI</p>
               </div>
@@ -326,10 +306,10 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Projects count */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.55, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
             className="col-span-2 md:col-span-1"
           >
             <div className="card h-full min-h-[130px] p-6 md:p-7 flex flex-col justify-between">
@@ -343,10 +323,10 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Latest Post */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.24 }}
+            transition={{ duration: 0.55, delay: 0.24, ease: [0.25, 0.1, 0.25, 1] }}
             className="col-span-2"
           >
             {latestPost ? (
@@ -373,10 +353,10 @@ export function HomeClient({ user, featuredProjects, experiences, latestPost, la
 
           {/* Latest from the Lab */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: 0.28 }}
+            transition={{ duration: 0.55, delay: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
             className="col-span-2"
           >
             {latestExperiment ? (

@@ -10,7 +10,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "postinstall": "prisma skills sync || exit 0",
     "contract:emit": "prisma contract emit",
     "prepare": "husky"
