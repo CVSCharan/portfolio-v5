@@ -9,8 +9,8 @@ export default async function SectionsPage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Manage Sections</h1>
-        <p className="text-gray-500">
+      <h1 className="text-3xl font-bold text-foreground mb-2">Manage Sections</h1>
+      <p className="text-muted-foreground">
           Drag and drop to reorder sections on your resume. Toggle visibility to show or hide them from the public view.
         </p>
       </div>

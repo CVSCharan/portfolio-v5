@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Download, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { useMotionPresets } from "@/lib/motion";
 
 /* We reuse the exact same prop types as the print template for simplicity */
 import type {
@@ -25,24 +26,6 @@ interface ResumeScreenViewProps {
   projects: ResumeProject[];
 }
 
-function fadeUp(delay = 0) {
-  return {
-    initial: { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-40px" },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
-  };
-}
-
-function reveal(delay = 0) {
-  return {
-    initial: { y: "105%", opacity: 0 },
-    whileInView: { y: "0%", opacity: 1 },
-    viewport: { once: true },
-    transition: { duration: 0.75, delay, ease: "easeOut" as const },
-  };
-}
-
 export function ResumeScreenView({
   experiences,
   education,
@@ -51,6 +34,8 @@ export function ResumeScreenView({
   languages,
   projects,
 }: ResumeScreenViewProps) {
+  const { scrollFadeUp, reveal, rule } = useMotionPresets();
+
   /* Sorting & Grouping */
   const sortedExp = [...experiences].sort((a, b) => a.order - b.order);
   const sortedEdu = [...education].sort((a, b) => a.order - b.order);
@@ -92,7 +77,7 @@ export function ResumeScreenView({
         </div>
 
         <motion.div
-          {...fadeUp(0)}
+           {...scrollFadeUp(0)}
           className="flex items-center justify-between pt-4 pb-6 border-b border-border"
         >
           <span className="text-label text-muted-foreground">Resume</span>
@@ -108,13 +93,13 @@ export function ResumeScreenView({
           </div>
 
           <motion.p
-            {...fadeUp(0.38)}
+             {...scrollFadeUp(0.38)}
             className="mt-5 md:mt-6 text-base md:text-lg font-medium text-muted-foreground tracking-tight max-w-2xl"
           >
             A chronological overview of my professional experience, education, and technical capabilities.
           </motion.p>
 
-          <motion.div {...fadeUp(0.5)} className="mt-8">
+          <motion.div  {...scrollFadeUp(0.5)} className="mt-8">
             <button
               onClick={() => window.print()}
               className="btn btn-primary btn-md gap-2"
@@ -125,9 +110,7 @@ export function ResumeScreenView({
           </motion.div>
           
           <motion.div
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.52, ease: "easeOut" }}
+            {...rule(0.52)}
             className="mt-12 h-px bg-border"
           />
         </div>
@@ -139,7 +122,7 @@ export function ResumeScreenView({
       <section className="px-5 sm:px-10 xl:px-16 pt-12 md:pt-20">
         <div className="max-w-4xl">
           <motion.h2 
-            {...fadeUp(0)}
+             {...scrollFadeUp(0)}
             className="text-label text-muted-foreground mb-8"
           >
             Professional Experience
@@ -149,7 +132,7 @@ export function ResumeScreenView({
             {sortedExp.map((exp, i) => (
               <motion.div 
                 key={exp.id}
-                {...fadeUp(i * 0.1)}
+                 {...scrollFadeUp(i * 0.1)}
                 className="grid grid-cols-1 md:grid-cols-[1fr_2.5fr] gap-4 md:gap-8"
               >
                 <div>
@@ -193,14 +176,14 @@ export function ResumeScreenView({
           {/* Education */}
           <div>
             <motion.h2 
-              {...fadeUp(0)}
+               {...scrollFadeUp(0)}
               className="text-label text-muted-foreground mb-8"
             >
               Education
             </motion.h2>
             <div className="space-y-8">
               {sortedEdu.map((edu, i) => (
-                <motion.div key={edu.id} {...fadeUp(i * 0.1)}>
+                <motion.div key={edu.id}  {...scrollFadeUp(i * 0.1)}>
                   <h3 className="text-base font-semibold text-foreground">{edu.degree}</h3>
                   <p className="text-sm text-muted-foreground mt-1">{edu.institution}</p>
                   <p className="text-sm text-muted-foreground font-mono mt-1 mb-2">{edu.period}</p>
@@ -220,14 +203,14 @@ export function ResumeScreenView({
           {/* Skills & Languages */}
           <div>
             <motion.h2 
-              {...fadeUp(0.1)}
+               {...scrollFadeUp(0.1)}
               className="text-label text-muted-foreground mb-8"
             >
               Technical Arsenal
             </motion.h2>
             <div className="space-y-8">
               {Object.entries(skillsByCat).map(([cat, items], i) => (
-                <motion.div key={cat} {...fadeUp((i + 1) * 0.1)}>
+                <motion.div key={cat}  {...scrollFadeUp((i + 1) * 0.1)}>
                   <p className="text-sm font-medium text-foreground mb-3">{cat}</p>
                   <div className="flex flex-wrap gap-2">
                     {items.map((s) => (
@@ -240,7 +223,7 @@ export function ResumeScreenView({
               ))}
 
               {languages.length > 0 && (
-                <motion.div {...fadeUp(0.4)}>
+                <motion.div  {...scrollFadeUp(0.4)}>
                   <p className="text-sm font-medium text-foreground mb-3">Languages</p>
                   <div className="flex flex-col gap-2">
                     {languages.map((l) => (
@@ -270,7 +253,7 @@ export function ResumeScreenView({
           {/* Projects Teaser */}
           <div>
             <div className="flex items-center justify-between mb-8">
-              <motion.h2 {...fadeUp(0)} className="text-label text-muted-foreground">
+              <motion.h2  {...scrollFadeUp(0)} className="text-label text-muted-foreground">
                 Featured Projects
               </motion.h2>
               <Link href="/projects" className="text-xs text-secondary hover:text-foreground font-medium flex items-center gap-1">
@@ -279,7 +262,7 @@ export function ResumeScreenView({
             </div>
             <div className="space-y-6">
               {featuredProjects.map((proj, i) => (
-                <motion.div key={proj.id} {...fadeUp(i * 0.1)} className="p-4 rounded-xl border border-border bg-card/30">
+                <motion.div key={proj.id}  {...scrollFadeUp(i * 0.1)} className="p-4 rounded-xl border border-border bg-card/30">
                   <h3 className="text-base font-semibold text-foreground mb-1">{proj.title}</h3>
                   {proj.description && (
                     <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{proj.description}</p>
@@ -299,7 +282,7 @@ export function ResumeScreenView({
           {/* Certifications Teaser */}
           <div>
             <div className="flex items-center justify-between mb-8">
-              <motion.h2 {...fadeUp(0.1)} className="text-label text-muted-foreground">
+              <motion.h2  {...scrollFadeUp(0.1)} className="text-label text-muted-foreground">
                 Credentials
               </motion.h2>
               <Link href="/credentials" className="text-xs text-secondary hover:text-foreground font-medium flex items-center gap-1">
@@ -308,7 +291,7 @@ export function ResumeScreenView({
             </div>
             <div className="space-y-4">
               {featuredCerts.map((cert, i) => (
-                <motion.div key={cert.id} {...fadeUp((i + 1) * 0.1)} className="flex items-center justify-between p-4 rounded-xl border border-border bg-card/30">
+                <motion.div key={cert.id}  {...scrollFadeUp((i + 1) * 0.1)} className="flex items-center justify-between p-4 rounded-xl border border-border bg-card/30">
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">{cert.title}</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">{cert.issuer}</p>

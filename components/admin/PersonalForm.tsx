@@ -41,7 +41,7 @@ export function PersonalForm({ initialData }: { initialData: UserProfile }) {
             disabled={isPending || showSuccess}
             className={`btn flex items-center gap-2 transition-colors ${
               showSuccess 
-                ? "bg-green-600 hover:bg-green-600 text-white border-green-600" 
+                ? "bg-success hover:bg-success text-success-foreground border-success" 
                 : "btn-primary"
             }`}
           >

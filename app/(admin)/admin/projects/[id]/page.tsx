@@ -76,7 +76,7 @@ export default async function AdminProjectForm({
 
         {/* Identity */}
         <fieldset className="space-y-4 border rounded-lg p-5">
-          <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 px-1">Identity</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Identity</legend>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Title *</label>
@@ -123,13 +123,13 @@ export default async function AdminProjectForm({
 
         {/* Content */}
         <fieldset className="space-y-4 border rounded-lg p-5">
-          <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 px-1">Content</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Content</legend>
           <div>
-            <label className="block text-sm font-medium mb-1">Short Description <span className="text-gray-400 font-normal">(hero hook, 1-2 sentences)</span></label>
+            <label className="block text-sm font-medium mb-1">Short Description <span className="text-muted-foreground/70 font-normal">(hero hook, 1-2 sentences)</span></label>
             <textarea name="description" defaultValue={project?.description ?? ""} rows={2} className="w-full border rounded p-2 text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Full Description <span className="text-gray-400 font-normal">(separate Problem and Approach with a blank line)</span></label>
+            <label className="block text-sm font-medium mb-1">Full Description <span className="text-muted-foreground/70 font-normal">(separate Problem and Approach with a blank line)</span></label>
             <textarea
               name="fullDescription"
               defaultValue={project?.fullDescription ?? ""}
@@ -139,7 +139,7 @@ export default async function AdminProjectForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Key Highlights <span className="text-gray-400 font-normal">(one per line)</span></label>
+            <label className="block text-sm font-medium mb-1">Key Highlights <span className="text-muted-foreground/70 font-normal">(one per line)</span></label>
             <textarea
               name="highlights"
               defaultValue={project?.highlights?.join("\n") ?? ""}
@@ -152,16 +152,16 @@ export default async function AdminProjectForm({
 
         {/* Stack */}
         <fieldset className="space-y-4 border rounded-lg p-5">
-          <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 px-1">Tech Stack</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Tech Stack</legend>
           <div>
-            <label className="block text-sm font-medium mb-1">Technologies <span className="text-gray-400 font-normal">(comma separated)</span></label>
+            <label className="block text-sm font-medium mb-1">Technologies <span className="text-muted-foreground/70 font-normal">(comma separated)</span></label>
             <input name="techStack" defaultValue={project?.techStack?.join(", ") ?? ""} placeholder="Next.js, TypeScript, Postgres, Vercel" className="w-full border rounded p-2 text-sm" />
           </div>
         </fieldset>
 
         {/* Links */}
         <fieldset className="space-y-4 border rounded-lg p-5">
-          <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 px-1">Links &amp; Media</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Links &amp; Media</legend>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">GitHub URLs</label>
@@ -180,9 +180,9 @@ export default async function AdminProjectForm({
 
         {/* Metrics */}
         <fieldset className="space-y-4 border rounded-lg p-5">
-          <legend className="text-xs font-semibold uppercase tracking-widest text-gray-500 px-1">Impact Metrics</legend>
+          <legend className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Impact Metrics</legend>
           <div>
-            <label className="block text-sm font-medium mb-1">Metrics JSON <span className="text-gray-400 font-normal">(leave empty if no real data)</span></label>
+            <label className="block text-sm font-medium mb-1">Metrics JSON <span className="text-muted-foreground/70 font-normal">(leave empty if no real data)</span></label>
             <textarea
               name="metrics"
               defaultValue={metricsDisplay}
@@ -190,7 +190,7 @@ export default async function AdminProjectForm({
               placeholder={'[\n  { "label": "Users", "value": "1.2k" },\n  { "label": "Uptime", "value": "99.9%" }\n]'}
               className="w-full border rounded p-2 text-sm font-mono"
             />
-            <p className="text-xs text-gray-400 mt-1">Must be valid JSON array. Validated server-side — malformed JSON returns an error instead of saving.</p>
+            <p className="text-xs text-muted-foreground/70 mt-1">Must be valid JSON array. Validated server-side — malformed JSON returns an error instead of saving.</p>
           </div>
         </fieldset>
 

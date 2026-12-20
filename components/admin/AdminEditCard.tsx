@@ -79,7 +79,7 @@ export function AdminEditCard({
                   onDelete();
                 }
               }}
-              className="p-2 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                      className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
               title="Delete"
             >
               <Trash2 size={18} />
@@ -125,9 +125,9 @@ export function AdminEditCard({
                     disabled={!isDirty || isSaving || showSuccess}
                     className={`btn flex items-center gap-2 transition-colors ${
                       showSuccess 
-                        ? "bg-green-600 hover:bg-green-600 text-white border-green-600" 
+                        ? "bg-success hover:bg-success text-success-foreground border-success" 
                         : showError
-                        ? "bg-red-600 hover:bg-red-600 text-white border-red-600"
+                        ? "bg-destructive hover:bg-destructive text-background border-destructive"
                         : "btn-primary"
                     }`}
                   >

@@ -25,6 +25,8 @@
   --color-accent-foreground:      var(--accent-foreground);
   --color-ring:                   var(--ring);
   --color-destructive:            var(--destructive);
+  --color-success:                var(--success);
+  --color-success-foreground:     var(--success-foreground);
 
   /* Fonts — injected by next/font/google via CSS vars */
   --font-sans:    var(--font-plus-jakarta, "Plus Jakarta Sans", system-ui, sans-serif);
@@ -64,6 +66,8 @@
   --border:              #e4e4e7;
   --ring:                #18181b;
   --destructive:         #dc2626;
+  --success:             #16a34a;
+  --success-foreground:  #ffffff;
 }
 
 .dark {
@@ -89,6 +93,8 @@
   --border:              #27272a;
   --ring:                #fafafa;
   --destructive:         #f87171;
+  --success:             #4ade80;
+  --success-foreground:  #09090b;
 }
 
 /* ─── Global Reset & Base ─── */
@@ -518,4 +524,3 @@
     font-weight: bold;
   }
 }
-

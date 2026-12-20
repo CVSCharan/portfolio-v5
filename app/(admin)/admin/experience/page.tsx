@@ -9,10 +9,10 @@ export default async function ExperiencePage() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <h1 className="text-3xl font-bold text-foreground mb-2">
           Work Experience
         </h1>
-        <p className="text-gray-500">
+        <p className="text-muted-foreground">
           Add, edit, and reorder your professional work experience.
         </p>
       </div>
