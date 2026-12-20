@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, ExternalLink, GitFork, ArrowRight, Briefcase, Clock } from "lucide-react";
 import { motion } from "framer-motion";
+import { useMotionPresets } from "@/lib/motion";
 import { projectOgUrl, projectCoverUrl } from "@/lib/og-url";
 
 /* ─── Types ─────────────────────────────────────────────────────────── */
@@ -33,22 +34,7 @@ interface ProjectRecord {
 }
 
 /* ─── Animation helpers ──────────────────────────────────────────────── */
-/* Runs on mount — for hero content above the fold */
-function fadeUp(delay = 0) {
-  return {
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
-  };
-}
-
-function reveal(delay = 0) {
-  return {
-    initial: { y: "105%", opacity: 0 },
-    animate: { y: "0%", opacity: 1 },
-    transition: { duration: 0.75, delay, ease: "easeOut" as const },
-  };
-}
+/* Hero presets (fadeUp / reveal / rule) come from useMotionPresets() in @/lib/motion */
 
 /* Triggered by scroll — for below-the-fold sections */
 function scrollFadeUp(delay = 0) {
@@ -120,6 +106,7 @@ export default function ProjectDetailClient({
   projectIndex: string;
   nextProject: ProjectRecord;
 }) {
+  const { fadeUp, reveal, rule } = useMotionPresets();
   const metrics = parseMetrics(project.metrics);
 
   return (
@@ -208,9 +195,7 @@ export default function ProjectDetailClient({
 
           {/* Animated rule */}
           <motion.div
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.45, ease: "easeOut" }}
+            {...rule(0.45)}
             className="mt-8 h-px bg-border"
           />
 
@@ -226,9 +211,7 @@ export default function ProjectDetailClient({
 
           {/* Animated rule */}
           <motion.div
-            initial={{ scaleX: 0, originX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.6, ease: "easeOut" }}
+            {...rule(0.6)}
             className="mt-8 h-px bg-border"
           />
 

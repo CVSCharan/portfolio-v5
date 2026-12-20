@@ -6,19 +6,25 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import mermaid from "mermaid";
 import { ArrowUpRight } from "lucide-react";
-
-mermaid.initialize({
-  startOnLoad: false,
-  theme: "default",
-});
 
 export function MarkdownRenderer({ content }: { content: string }) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   useEffect(() => {
-    mermaid.contentLoaded();
+    const hasMermaid = /```mermaid/.test(content);
+    if (!hasMermaid) return;
+
+    let cancelled = false;
+    import("mermaid").then(({ default: mermaid }) => {
+      if (cancelled) return;
+      mermaid.initialize({ startOnLoad: false, theme: "default" });
+      mermaid.contentLoaded();
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [content]);
 
   return (

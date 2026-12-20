@@ -24,6 +24,7 @@
   --color-accent:                 var(--accent);
   --color-accent-foreground:      var(--accent-foreground);
   --color-ring:                   var(--ring);
+  --color-destructive:            var(--destructive);
 
   /* Fonts — injected by next/font/google via CSS vars */
   --font-sans:    var(--font-plus-jakarta, "Plus Jakarta Sans", system-ui, sans-serif);
@@ -62,6 +63,7 @@
 
   --border:              #e4e4e7;
   --ring:                #18181b;
+  --destructive:         #dc2626;
 }
 
 .dark {
@@ -86,6 +88,7 @@
 
   --border:              #27272a;
   --ring:                #fafafa;
+  --destructive:         #f87171;
 }
 
 /* ─── Global Reset & Base ─── */
