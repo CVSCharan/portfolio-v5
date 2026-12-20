@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { ChapterHero } from "./ChapterHero";
+import { useMotionPresets } from "@/lib/motion";
 
 interface Certification {
   id: number;
@@ -12,23 +13,9 @@ interface Certification {
   url: string | null;
 }
 
-function fadeUp(delay = 0) {
-  return {
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
-  };
-}
-
-function reveal(delay = 0) {
-  return {
-    initial: { y: "105%", opacity: 0 },
-    animate: { y: "0%", opacity: 1 },
-    transition: { duration: 0.75, delay, ease: "easeOut" as const },
-  };
-}
-
 export function CredentialsClient({ certifications }: { certifications: Certification[] }) {
+  const { scrollFadeUp } = useMotionPresets();
+
   return (
     <div className="-mx-5 md:-mx-10 bg-background overflow-x-hidden">
       <ChapterHero
@@ -47,10 +34,7 @@ export function CredentialsClient({ certifications }: { certifications: Certific
           {certifications.map((cert, i) => (
             <motion.div
               key={cert.id}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.4, delay: (i % 3) * 0.1, ease: "easeOut" }}
+              {...scrollFadeUp((i % 3) * 0.1)}
               className="group flex flex-col justify-between p-6 md:p-8 rounded-2xl border border-border bg-card hover:bg-muted/50 transition-colors"
             >
               <div>

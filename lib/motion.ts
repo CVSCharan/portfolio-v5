@@ -37,5 +37,15 @@ export function useMotionPresets() {
           transition: { duration: 0.7, delay, ease: "easeOut" as const },
         };
 
-  return { fadeUp, reveal, rule, reduce };
+  const scrollFadeUp = (delay = 0) =>
+    reduce
+      ? { initial: { opacity: 1 }, whileInView: { opacity: 1 }, viewport: { once: true }, transition: { duration: 0.01 } }
+      : {
+          initial: { opacity: 0, y: 24 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: "-80px" },
+          transition: { duration: 0.6, delay, ease: "easeOut" as const },
+        };
+
+  return { fadeUp, reveal, rule, scrollFadeUp, reduce };
 }

@@ -34,17 +34,7 @@ interface ProjectRecord {
 }
 
 /* ─── Animation helpers ──────────────────────────────────────────────── */
-/* Hero presets (fadeUp / reveal / rule) come from useMotionPresets() in @/lib/motion */
-
-/* Triggered by scroll — for below-the-fold sections */
-function scrollFadeUp(delay = 0) {
-  return {
-    initial: { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-80px" },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
-  };
-}
+/* Hero and scroll presets come from useMotionPresets() in @/lib/motion */
 
 /* ─── Helper: safely parse metrics JSON ─────────────────────────────── */
 function parseMetrics(raw: unknown): MetricItem[] | null {
@@ -106,7 +96,7 @@ export default function ProjectDetailClient({
   projectIndex: string;
   nextProject: ProjectRecord;
 }) {
-  const { fadeUp, reveal, rule } = useMotionPresets();
+  const { fadeUp, reveal, rule, scrollFadeUp } = useMotionPresets();
   const metrics = parseMetrics(project.metrics);
 
   return (
