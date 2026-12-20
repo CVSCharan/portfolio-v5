@@ -1,29 +1,26 @@
 import { NextRequest } from "next/server";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { retrieve } from "@/lib/rag/retrieve";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60; // Allow more time for AI responses to stream on Vercel
 
-// Very basic in-memory rate limiting to protect the LLM endpoint from spam
-const rateLimitMap = new Map<string, { count: number; expiresAt: number }>();
 const RATE_LIMIT_WINDOW_MS = 60000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 10;
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || "unknown";
-    
-    // Rate Limiting
-    const now = Date.now();
-    const limitRecord = rateLimitMap.get(ip);
-    
-    if (limitRecord && limitRecord.expiresAt > now) {
-      if (limitRecord.count >= MAX_REQUESTS_PER_WINDOW) {
-        return new Response("Rate limit exceeded. Please try again later.", { status: 429 });
-      }
-      limitRecord.count += 1;
-    } else {
-      rateLimitMap.set(ip, { count: 1, expiresAt: now + RATE_LIMIT_WINDOW_MS });
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const userAgent = req.headers.get("user-agent") ?? "";
+
+    // Rate Limiting (Upstash Redis when configured, bounded memory fallback)
+    const { ok } = await rateLimit(
+      `chat:${clientKey(ip, userAgent.slice(0, 120))}`,
+      MAX_REQUESTS_PER_WINDOW,
+      RATE_LIMIT_WINDOW_MS
+    );
+    if (!ok) {
+      return new Response("Rate limit exceeded. Please try again later.", { status: 429 });
     }
 
     const { question } = await req.json();
