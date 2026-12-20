@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'7d2e7697b66ebf295e72f4cceec0b698860a68a480d2b1c8cd2b149787f27cf9'>;
+  StorageHashBase<'bdaf26398091fd50467eaf6eb6595cb52c7bc8d3cde549cbc610a40ba14d4fb1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -316,6 +316,8 @@ export type FieldOutputTypes = {
       readonly githubUrls: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly demoUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly imageUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly cachedScreenshotUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly screenshotUpdatedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly order: CodecTypes['pg/int4@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly isFeatured: CodecTypes['pg/bool@1']['output'];
@@ -440,6 +442,8 @@ export type FieldInputTypes = {
       readonly githubUrls: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly demoUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly imageUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly cachedScreenshotUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly screenshotUpdatedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly order: CodecTypes['pg/int4@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly isFeatured: CodecTypes['pg/bool@1']['input'];
@@ -550,6 +554,7 @@ export type StorageColumnTypes = {
       readonly userAgent: CodecTypes['pg/text@1']['output'] | null;
     };
     readonly project: {
+      readonly cachedScreenshotUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly category: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly demoUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -565,6 +570,7 @@ export type StorageColumnTypes = {
       readonly metrics: CodecTypes['pg/json@1']['output'] | null;
       readonly order: CodecTypes['pg/int4@1']['output'];
       readonly role: CodecTypes['pg/text@1']['output'] | null;
+      readonly screenshotUpdatedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly techStack: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
       readonly timeline: CodecTypes['pg/text@1']['output'] | null;
@@ -674,6 +680,7 @@ export type StorageColumnInputTypes = {
       readonly userAgent: CodecTypes['pg/text@1']['input'] | null;
     };
     readonly project: {
+      readonly cachedScreenshotUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly category: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly demoUrl: CodecTypes['pg/text@1']['input'] | null;
@@ -689,6 +696,7 @@ export type StorageColumnInputTypes = {
       readonly metrics: CodecTypes['pg/json@1']['input'] | null;
       readonly order: CodecTypes['pg/int4@1']['input'];
       readonly role: CodecTypes['pg/text@1']['input'] | null;
+      readonly screenshotUpdatedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly techStack: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
       readonly timeline: CodecTypes['pg/text@1']['input'] | null;
@@ -1224,6 +1232,16 @@ type ContractBase = Omit<
                 readonly imageUrl: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly cachedScreenshotUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly screenshotUpdatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: true;
                 };
                 readonly order: {
@@ -1961,6 +1979,17 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly cachedScreenshotUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly screenshotUpdatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
               readonly order: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -2004,6 +2033,8 @@ type ContractBase = Omit<
                 readonly githubUrls: { readonly column: 'githubUrls' };
                 readonly demoUrl: { readonly column: 'demoUrl' };
                 readonly imageUrl: { readonly column: 'imageUrl' };
+                readonly cachedScreenshotUrl: { readonly column: 'cachedScreenshotUrl' };
+                readonly screenshotUpdatedAt: { readonly column: 'screenshotUpdatedAt' };
                 readonly order: { readonly column: 'order' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly isFeatured: { readonly column: 'isFeatured' };

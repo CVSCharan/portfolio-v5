@@ -1,0 +1,170 @@
+[
+  {
+    "id": "column.public.blogPost.tags",
+    "label": "Add column \"tags\" to \"blogPost\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tags",
+        "table": "blogPost"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tags\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blogPost",
+          "tags"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tags\"",
+        "sql": "ALTER TABLE \"public\".\"blogPost\" ADD COLUMN \"tags\" text[] DEFAULT '{}' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tags\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "blogPost",
+          "tags"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.cachedScreenshotUrl",
+    "label": "Add column \"cachedScreenshotUrl\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cachedScreenshotUrl",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cachedScreenshotUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "cachedScreenshotUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cachedScreenshotUrl\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"cachedScreenshotUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cachedScreenshotUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "cachedScreenshotUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.screenshotUpdatedAt",
+    "label": "Add column \"screenshotUpdatedAt\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "screenshotUpdatedAt",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"screenshotUpdatedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "screenshotUpdatedAt"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"screenshotUpdatedAt\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"screenshotUpdatedAt\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"screenshotUpdatedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "screenshotUpdatedAt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.blogPost.blogPost_tags_elem_not_null_aecbe9e2",
+    "label": "Add check constraint \"blogPost_tags_elem_not_null_aecbe9e2\" on \"blogPost\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "blogPost_tags_elem_not_null_aecbe9e2",
+        "table": "blogPost"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"blogPost_tags_elem_not_null_aecbe9e2\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blogPost_tags_elem_not_null_aecbe9e2",
+          "public",
+          "\"public\".\"blogPost\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"blogPost_tags_elem_not_null_aecbe9e2\"",
+        "sql": "ALTER TABLE \"public\".\"blogPost\" ADD CONSTRAINT \"blogPost_tags_elem_not_null_aecbe9e2\" CHECK (array_position(\"tags\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"blogPost_tags_elem_not_null_aecbe9e2\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "blogPost_tags_elem_not_null_aecbe9e2",
+          "public",
+          "\"public\".\"blogPost\""
+        ]
+      }
+    ]
+  }
+]

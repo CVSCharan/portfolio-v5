@@ -77,9 +77,6 @@
     "typescript": "^5",
     "vitest": "^4.1.11"
   },
-  "prisma": {
-    "seed": "ts-node prisma/seed.ts"
-  },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix"

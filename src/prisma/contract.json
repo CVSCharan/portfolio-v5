@@ -669,6 +669,13 @@
           },
           "Project": {
             "fields": {
+              "cachedScreenshotUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "category": {
                 "nullable": true,
                 "type": {
@@ -776,6 +783,13 @@
                   "kind": "scalar"
                 }
               },
+              "screenshotUpdatedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
               "slug": {
                 "nullable": false,
                 "type": {
@@ -809,6 +823,9 @@
             "relations": {},
             "storage": {
               "fields": {
+                "cachedScreenshotUrl": {
+                  "column": "cachedScreenshotUrl"
+                },
                 "category": {
                   "column": "category"
                 },
@@ -853,6 +870,9 @@
                 },
                 "role": {
                   "column": "role"
+                },
+                "screenshotUpdatedAt": {
+                  "column": "screenshotUpdatedAt"
                 },
                 "slug": {
                   "column": "slug"
@@ -1709,6 +1729,11 @@
                 }
               ],
               "columns": {
+                "cachedScreenshotUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "category": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1816,6 +1841,11 @@
                 "role": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": true
+                },
+                "screenshotUpdatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
                   "nullable": true
                 },
                 "slug": {
@@ -2164,7 +2194,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7d2e7697b66ebf295e72f4cceec0b698860a68a480d2b1c8cd2b149787f27cf9"
+    "storageHash": "bdaf26398091fd50467eaf6eb6595cb52c7bc8d3cde549cbc610a40ba14d4fb1"
   },
   "capabilities": {
     "postgres": {

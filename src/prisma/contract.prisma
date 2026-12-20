@@ -42,6 +42,8 @@ model Project {
   githubUrls      String[]  @default([])
   demoUrl         String?
   imageUrl        String?
+  cachedScreenshotUrl String?
+  screenshotUpdatedAt TimestamptzString?
   order           Int       @default(0)
   isActive        Boolean   @default(true)
   isFeatured      Boolean   @default(false)
