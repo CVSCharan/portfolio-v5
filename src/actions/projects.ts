@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/src/prisma/db";
+import { requireAdmin } from "@/src/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -86,6 +87,7 @@ function revalidateAll() {
 }
 
 export async function createProject(data: ProjectInput) {
+  await requireAdmin();
   const metrics = parseMetricsJson(data.metricsRaw);
   const { metricsRaw: _, ...rest } = data;
   const validated = projectWriteSchema.parse(rest);
@@ -94,6 +96,7 @@ export async function createProject(data: ProjectInput) {
 }
 
 export async function updateProject(id: number, data: Partial<ProjectInput>) {
+  await requireAdmin();
   const metrics =
     "metricsRaw" in data ? parseMetricsJson(data.metricsRaw ?? null) : undefined;
   const { metricsRaw: _, ...rest } = data as ProjectInput;
@@ -106,6 +109,7 @@ export async function updateProject(id: number, data: Partial<ProjectInput>) {
 }
 
 export async function deleteProject(id: number) {
+  await requireAdmin();
   await db.orm.public.Project.where({ id }).delete();
   revalidateAll();
 }

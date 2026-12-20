@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/src/prisma/db";
+import { requireAdmin } from "@/src/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import readingTime from "reading-time";
@@ -29,6 +30,7 @@ export async function createBlog(data: {
   readingTime?: number;
   tags?: string[];
 }) {
+  await requireAdmin();
   const validated = blogPostSchema.parse(data);
   let computedReadingTime = validated.readingTime;
   if (computedReadingTime === undefined && validated.content) {
@@ -54,6 +56,7 @@ export async function updateBlog(id: number, data: {
   readingTime?: number;
   tags?: string[];
 }) {
+  await requireAdmin();
   const validated = blogPostSchema.partial().parse(data);
   let computedReadingTime = validated.readingTime;
   if (computedReadingTime === undefined && validated.content) {
@@ -75,6 +78,7 @@ export async function updateBlog(id: number, data: {
 }
 
 export async function deleteBlog(id: number) {
+  await requireAdmin();
   await db.orm.public.BlogPost.where({ id }).delete();
   revalidatePath("/admin");
   revalidatePath("/admin/blogs");

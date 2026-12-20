@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/src/prisma/db";
+import { requireAdmin } from "@/src/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -17,6 +18,7 @@ export async function createExperience(data: {
   period: string;
   description: string | null;
 }) {
+  await requireAdmin();
   const validated = experienceSchema.parse(data);
   await db.orm.public.Experience.create(validated);
   revalidatePath("/admin");
@@ -31,6 +33,7 @@ export async function updateExperience(id: number, data: {
   period?: string;
   description?: string | null;
 }) {
+  await requireAdmin();
   const validated = experienceSchema.partial().parse(data);
   await db.orm.public.Experience.where({ id }).update(validated);
   revalidatePath("/admin");
@@ -40,6 +43,7 @@ export async function updateExperience(id: number, data: {
 }
 
 export async function deleteExperience(id: number) {
+  await requireAdmin();
   await db.orm.public.Experience.where({ id }).delete();
   revalidatePath("/admin");
   revalidatePath("/admin/experiences");

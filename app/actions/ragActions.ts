@@ -1,9 +1,11 @@
 "use server";
 
 import { ingestPortfolioContent } from "@/lib/rag/ingest";
+import { requireAdmin } from "@/src/lib/requireAdmin";
 
 export async function rebuildRagIndex() {
   try {
+    await requireAdmin();
     const result = await ingestPortfolioContent();
     return { success: true, count: result.count };
   } catch (error: any) {

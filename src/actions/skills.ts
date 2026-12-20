@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/src/prisma/db";
+import { requireAdmin } from "@/src/lib/requireAdmin";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -15,6 +16,7 @@ export async function createSkill(data: {
   level: number;
   categories: string[];
 }) {
+  await requireAdmin();
   const validated = skillSchema.parse(data);
   await db.orm.public.Skill.create(validated);
   revalidatePath("/admin");
@@ -28,6 +30,7 @@ export async function updateSkill(id: number, data: {
   level?: number;
   categories?: string[];
 }) {
+  await requireAdmin();
   const validated = skillSchema.partial().parse(data);
   await db.orm.public.Skill.where({ id }).update(validated);
   revalidatePath("/admin");
@@ -37,6 +40,7 @@ export async function updateSkill(id: number, data: {
 }
 
 export async function deleteSkill(id: number) {
+  await requireAdmin();
   await db.orm.public.Skill.where({ id }).delete();
   revalidatePath("/admin");
   revalidatePath("/admin/skills");
