@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/prisma/contract.d.ts",
+    // Local, gitignored helper scripts (not shipped).
+    "scratch/**",
+    "scripts/**",
+    // Applied migrations are content-hashed in the migration graph: never edit them.
+    "migrations/**",
   ]),
   {
     rules: {

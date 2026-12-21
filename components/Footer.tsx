@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { GitFork, Link2, Mail, Hash } from "lucide-react";
+import { GitFork, Link2, Mail } from "lucide-react";
 import { useScroll, useTransform, motion } from "framer-motion";
 import { useRef } from "react";
 
@@ -42,16 +42,13 @@ export function Footer() {
               </div>
 
               <div className="flex items-center gap-4 text-muted-foreground">
-                <a href="https://linkedin.com/in/cvscharan" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+                <a href="https://linkedin.com/in/cvscharan" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-foreground transition-colors">
                   <Link2 className="w-4 h-4" />
                 </a>
-                <a href="https://github.com/CVSCharan" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+                <a href="https://github.com/CVSCharan" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-foreground transition-colors">
                   <GitFork className="w-4 h-4" />
                 </a>
-                <a href="#" className="hover:text-foreground transition-colors">
-                  <Hash className="w-4 h-4" />
-                </a>
-                <a href="mailto:charan.cvs@gmail.com" className="hover:text-foreground transition-colors">
+                <a href="mailto:charan.cvs@gmail.com" aria-label="Email" className="hover:text-foreground transition-colors">
                   <Mail className="w-4 h-4" />
                 </a>
               </div>

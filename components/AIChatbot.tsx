@@ -98,6 +98,7 @@ export function AIChatbot() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
+        aria-label="Open AI assistant"
         className={`fixed bottom-6 right-6 p-4 bg-foreground text-background rounded-full shadow-lg hover:scale-105 hover:bg-foreground/90 transition-all z-50 flex items-center justify-center ${isOpen ? "scale-0 opacity-0 pointer-events-none" : "scale-100 opacity-100"}`}
       >
         <Sparkles className="w-5 h-5" />
@@ -121,6 +122,7 @@ export function AIChatbot() {
           </div>
           <button
             onClick={() => setIsOpen(false)}
+            aria-label="Close AI assistant"
             className="text-muted-foreground hover:text-foreground transition-colors p-1"
           >
             <X className="w-4 h-4" />
