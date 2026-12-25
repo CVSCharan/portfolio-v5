@@ -5,14 +5,15 @@ import { redirect } from "next/navigation";
 export default async function AdminProjectForm({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const isNew = params.id === "new";
+  const { id } = await params;
+  const isNew = id === "new";
 
   let project = null;
   if (!isNew) {
     project = await db.orm.public.Project.where({
-      id: Number(params.id),
+      id: Number(id),
     }).first();
     if (!project) redirect("/admin/projects");
   }
@@ -51,7 +52,7 @@ export default async function AdminProjectForm({
     if (isNew) {
       await createProject(data);
     } else {
-      await updateProject(Number(params.id), data);
+      await updateProject(Number(id), data);
     }
 
     redirect("/admin/projects");

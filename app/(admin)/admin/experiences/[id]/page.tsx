@@ -2,12 +2,13 @@ import { db } from "@/src/prisma/db";
 import { createExperience, updateExperience } from "@/src/actions/experiences";
 import { redirect } from "next/navigation";
 
-export default async function AdminExperienceForm({ params }: { params: { id: string } }) {
-  const isNew = params.id === "new";
+export default async function AdminExperienceForm({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const isNew = id === "new";
   
   let experience = null;
   if (!isNew) {
-    experience = await db.orm.public.Experience.where({ id: Number(params.id) }).first();
+    experience = await db.orm.public.Experience.where({ id: Number(id) }).first();
     if (!experience) redirect("/admin/experiences");
   }
 
@@ -24,7 +25,7 @@ export default async function AdminExperienceForm({ params }: { params: { id: st
     if (isNew) {
       await createExperience(data);
     } else {
-      await updateExperience(Number(params.id), data);
+      await updateExperience(Number(id), data);
     }
     
     redirect("/admin/experiences");

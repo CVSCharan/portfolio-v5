@@ -2,12 +2,13 @@ import { db } from "@/src/prisma/db";
 import { createSkill, updateSkill } from "@/src/actions/skills";
 import { redirect } from "next/navigation";
 
-export default async function AdminSkillForm({ params }: { params: { id: string } }) {
-  const isNew = params.id === "new";
+export default async function AdminSkillForm({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const isNew = id === "new";
   
   let skill = null;
   if (!isNew) {
-    skill = await db.orm.public.Skill.where({ id: Number(params.id) }).first();
+    skill = await db.orm.public.Skill.where({ id: Number(id) }).first();
     if (!skill) redirect("/admin/skills");
   }
 
@@ -23,7 +24,7 @@ export default async function AdminSkillForm({ params }: { params: { id: string 
     if (isNew) {
       await createSkill(data);
     } else {
-      await updateSkill(Number(params.id), data);
+      await updateSkill(Number(id), data);
     }
     
     redirect("/admin/skills");

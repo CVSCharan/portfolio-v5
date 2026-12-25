@@ -13,7 +13,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = await db.orm.public.Project.where({ slug }).first();
-  if (!project) return { title: "Project Not Found" };
+  if (!project?.isActive) notFound();
 
   return {
     title: `${project.title} | Projects`,
@@ -25,13 +25,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
 
   // Fetch all projects ordered canonically to compute index and next project
-  const allProjects = await db.orm.public.Project.orderBy([
+  const allProjects = await db.orm.public.Project.where({ isActive: true }).orderBy([
     (p) => p.order.asc(),
     (p) => p.id.asc()
   ]).all();
 
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
-  // Re-evaluating index
   if (currentIndex === -1) {
     notFound();
   }

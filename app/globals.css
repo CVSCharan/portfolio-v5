@@ -438,11 +438,11 @@
 
 /* ─── Print Styles ─── */
 @media print {
-  /* Hide everything except the resume sheet */
-  body > * { display: none !important; }
-  main { display: block !important; padding: 0 !important; max-width: 100% !important; }
-  main > * { display: none !important; }
-  main .no-print { display: none !important; }
+  /* Keep the layout ancestors of the printable résumé visible. */
+  body:has(.resume-sheet) > :not(:has(.resume-sheet)),
+  body:has(.resume-sheet) > div:has(> main) > :not(main),
+  main:has(.resume-sheet) .no-print { display: none !important; }
+  main:has(.resume-sheet) { padding: 0 !important; max-width: 100% !important; }
   .resume-sheet {
     display: block !important;
     border: none !important;
