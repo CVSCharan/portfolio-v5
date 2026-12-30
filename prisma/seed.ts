@@ -1,6 +1,8 @@
+import { portfolioDatabaseUrl } from "../lib/database-url";
 import { db } from "../src/prisma/db"
 
 async function main() {
+  portfolioDatabaseUrl("maintenance");
   // Delete existing data to prevent duplicates
   await db.orm.public.User.where({}).delete()
   await db.orm.public.Experience.where({}).delete()
