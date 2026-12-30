@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
+import { siteOrigin } from "./lib/site-url";
 
-// Derive hostname from NEXT_PUBLIC_SITE_URL — same pattern as layout.tsx, sitemap.ts, robots.ts
-// Domain changes in .env automatically propagate here; no hardcoded string duplication.
-const siteUrl = new URL(
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-);
+const siteUrl = new URL(siteOrigin());
 
 const nextConfig: NextConfig = {
   images: {

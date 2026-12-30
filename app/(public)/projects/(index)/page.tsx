@@ -2,6 +2,8 @@ import { db } from "@/src/prisma/db";
 import ProjectsClient from "@/components/ProjectsClient";
 
 export const metadata = {
+  alternates: { canonical: "/projects" },
+  openGraph: { url: "/projects" },
   title: "Projects",
   description:
     "A collection of full-stack apps, AI tools, and open-source work.",

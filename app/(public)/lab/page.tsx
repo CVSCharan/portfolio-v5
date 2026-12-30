@@ -2,6 +2,8 @@ import { db } from "@/src/prisma/db";
 import LabClient from "@/components/LabClient";
 
 export const metadata = {
+  alternates: { canonical: "/lab" },
+  openGraph: { url: "/lab" },
   title: "Lab | Experiments",
   description: "Technical work-in-progress, raw implementations, and unpolished experiments.",
 };

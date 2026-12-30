@@ -1,3 +1,5 @@
+import { siteOrigin } from "@/lib/site-url";
+
 /**
  * Deterministic OG image URL builder for project cards and the cinema hero.
  *
@@ -24,10 +26,10 @@ export function projectOgUrl(
     project.techStack.slice(0, 5).forEach((tag) => params.append("tag", tag));
   }
 
-  // Always use NEXT_PUBLIC_SITE_URL so the URL is absolute.
+  // Use the reviewed site origin so the URL is absolute.
   // Next.js treats relative paths with query strings as localPatterns requiring strict search whitelisting.
   // Absolute URLs are processed via remotePatterns, which we already configured for this domain.
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const base = siteOrigin();
 
   return `${base}/api/og/project/${VERSION}?${params}`;
 }

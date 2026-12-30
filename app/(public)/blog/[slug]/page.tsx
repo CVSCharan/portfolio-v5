@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/site-url";
 import { db } from "@/src/prisma/db";
 import { notFound } from "next/navigation";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
@@ -17,9 +18,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await db.orm.public.BlogPost.where({ slug, published: true }).first();
-  if (!post) return { title: "Post Not Found" };
-  
+  if (!post) return { title: "Post Not Found", robots: { index: false } };
+
+  const canonical = `/blog/${encodeURIComponent(slug)}`;
   return {
+    alternates: { canonical },
+    openGraph: { url: canonical, title: post.title, type: "article" },
     title: `${post.title} - CVS CHARAN`,
     description: post.excerpt || "A blog post by CVS CHARAN",
   };
@@ -28,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await db.orm.public.BlogPost.where({ slug, published: true }).first();
-  
+
   if (!post) {
     notFound();
   }
@@ -42,7 +46,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   // Format date
   const dateStr = post.createdAt ? new Date(post.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
-  const postUrl = `https://cvscharan.com/blog/${post.slug}`; // Fallback base URL if needed
+  const postUrl = new URL(`/blog/${encodeURIComponent(post.slug)}`, siteOrigin()).href;
 
   return (
     <div className="-mx-5 md:-mx-10 bg-background overflow-x-hidden">
@@ -66,12 +70,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 </li>
               </ol>
             </nav>
-            
+
             <div className="space-y-6">
               <h1 className="text-display">
                 {post.title}
               </h1>
-              
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 py-6 border-y border-border/50">
                 <div className="flex items-center gap-4 text-muted-foreground text-sm font-medium tracking-wide" style={{ fontFamily: "var(--font-geist-mono)" }}>
                   {dateStr && <span>{dateStr}</span>}
@@ -82,7 +86,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     </>
                   )}
                 </div>
-                
+
                 {/* Mobile/Inline Share Buttons */}
                 <div className="lg:hidden">
                   <ShareButtons title={post.title} url={postUrl} />
@@ -90,7 +94,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </div>
             </div>
           </header>
-          
+
           {/* Mobile Table of Contents */}
           <div className="lg:hidden mb-10 pb-10 border-b border-border/50">
             <TableOfContents />
@@ -146,12 +150,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <section className="border-t border-border bg-background py-16 md:py-24">
           <div className="max-w-6xl mx-auto px-5 sm:px-10 xl:px-16 space-y-12">
             <h2 className="text-title" >More Writing</h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               {relatedPosts.map(rp => (
                 <Link href={`/blog/${rp.slug}`} key={rp.id} className="card card-hover flex flex-col p-6 relative overflow-hidden group">
                   <div className="absolute inset-0 bg-gradient-to-br from-foreground/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-0" />
-                  
+
                   <div className="space-y-3 relative z-10 flex-1">
                     <div className="flex justify-between items-start gap-4">
                       <h3 className="text-subtitle leading-snug group-hover:text-secondary transition-colors" >
@@ -165,7 +169,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       </p>
                     )}
                   </div>
-                  
+
                   <div className="pt-6 mt-auto border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground font-medium relative z-10">
                     <span className="flex items-center gap-2">
                       <span className="group-hover:text-foreground transition-colors">Read</span>

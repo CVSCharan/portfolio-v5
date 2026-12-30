@@ -1,35 +1,22 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+import { siteOrigin } from "@/lib/site-url";
 import { db } from "@/src/prisma/db";
 
+export const revalidate = 300;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const baseUrl = siteOrigin();
+  const [projects, posts] = await Promise.all([
+    db.orm.public.Project.where({ isActive: true }).select("slug").all(),
+    db.orm.public.BlogPost.where({ published: true }).select("slug").all(),
+  ]);
 
-  const projects = await db.orm.public.Project.all();
-  const blogs = await db.orm.public.BlogPost.where({ published: true }).all();
+  const paths = [
+    "/", "/about", "/projects", "/skills", "/experience", "/resume",
+    "/contact", "/blog", "/lab", "/credentials",
+    ...projects.map(({ slug }) => `/projects/${encodeURIComponent(slug)}`),
+    ...posts.map(({ slug }) => `/blog/${encodeURIComponent(slug)}`),
+  ];
 
-  const projectUrls = projects.map((project) => ({
-    url: `${baseUrl}/projects/${project.slug}`,
-    lastModified: new Date(),
-  }));
-
-  const blogUrls = blogs.map((blog) => ({
-    url: `${baseUrl}/blog/${blog.slug}`,
-    lastModified: new Date(),
-  }));
-
-  const routes = [
-    '',
-    '/about',
-    '/projects',
-    '/skills',
-    '/experience',
-    '/resume',
-    '/contact',
-    '/blog',
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-  }));
-
-  return [...routes, ...projectUrls, ...blogUrls];
+  return paths.map((path) => ({ url: new URL(path, baseUrl).href }));
 }

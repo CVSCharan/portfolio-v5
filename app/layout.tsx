@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -28,7 +29,7 @@ const geistMono = Geist_Mono({
 
 /* ── Metadata ───────────────────────────────────────── */
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteOrigin()),
   title: {
     default: "CVS Charan — Full-Stack Engineer",
     template: "%s · CVS Charan",
