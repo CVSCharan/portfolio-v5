@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface Heading {
@@ -10,6 +10,7 @@ interface Heading {
 }
 
 export function TableOfContents() {
+  const contentsId = useId();
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -56,15 +57,19 @@ export function TableOfContents() {
         <h3 className="font-semibold text-sm tracking-wide uppercase text-muted-foreground" >
           On this page
         </h3>
-        <button 
-          onClick={() => setIsExpanded(!isExpanded)} 
+        <button
+          type="button"
+          aria-label="On this page"
+          aria-controls={contentsId}
+          aria-expanded={isExpanded}
+          onClick={() => setIsExpanded(!isExpanded)}
           className="lg:hidden p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors"
         >
           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
       </div>
 
-      <nav className={`lg:block ${isExpanded ? "block" : "hidden"}`}>
+      <nav id={contentsId} aria-label="On this page" className={`lg:block ${isExpanded ? "block" : "hidden"}`}>
         <ul className="space-y-2.5 text-sm">
           {headings.map((heading) => (
             <li

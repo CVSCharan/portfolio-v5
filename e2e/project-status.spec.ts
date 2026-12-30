@@ -11,3 +11,10 @@ test("missing projects return an HTTP 404 before any loading UI streams", async 
     expect(await response.text()).toMatch(/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i);
   }
 });
+
+test("a hidden project and a draft article stay out of the public site", async ({ request }) => {
+  for (const path of ["/projects/hidden-test", "/blog/hidden-test"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(404);
+  }
+});
