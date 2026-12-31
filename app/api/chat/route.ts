@@ -23,35 +23,22 @@ export async function POST(req: NextRequest) {
       return new Response("Rate limit exceeded. Please try again later.", { status: 429 });
     }
 
-    const { question } = await req.json();
-
-    if (!question || typeof question !== "string") {
-      return new Response("Invalid request format.", { status: 400 });
+    const body: unknown = await req.json().catch(() => null);
+    const question = body && typeof body === "object" && "question" in body && typeof body.question === "string"
+      ? body.question.trim()
+      : "";
+    if (!question || question.length > 500) {
+      return new Response("Enter a question between 1 and 500 characters.", { status: 400 });
     }
 
     if (!process.env.GOOGLE_AI_API_KEY) {
-      const mockText = "Hi! This is a fallback response because the GOOGLE_AI_API_KEY is not set in the .env file. Once you add your Gemini API key and rebuild the index from the Admin Settings, I'll be fully connected to the PostgreSQL vector database and able to answer questions about Charan's experience, projects, and skills!";
-      const encoder = new TextEncoder();
-      const i = 0;
-      
-      // Simulate streaming word by word
-      const words = mockText.split(" ");
-      return new Response(
-        new ReadableStream({
-          async start(controller) {
-            for (const word of words) {
-              controller.enqueue(encoder.encode(word + " "));
-              await new Promise(r => setTimeout(r, 40));
-            }
-            controller.close();
-          }
-        }),
-        { headers: { "Content-Type": "text/plain; charset=utf-8" } }
-      );
+      return new Response("The assistant is unavailable.", { status: 503 });
     }
 
-    // 1. Retrieve relevant chunks
     const context = await retrieve(question, 15);
+    if (!context) {
+      return new Response("I don’t have enough portfolio information to answer right now.");
+    }
 
     // 2. Build system prompt
     const systemPrompt = `You are an AI assistant representing CVS Charan's portfolio.
@@ -67,14 +54,14 @@ ${context}`;
     // 3. Setup Gemini for streaming
     const model = new ChatGoogleGenerativeAI({
       apiKey: process.env.GOOGLE_AI_API_KEY,
-      model: "gemini-1.5-flash", 
+      model: process.env.GOOGLE_AI_CHAT_MODEL || "gemini-flash-latest",
       streaming: true,
     });
 
     const stream = await model.stream([
       ["system", systemPrompt],
       ["human", question],
-    ]);
+    ], { signal: req.signal });
 
     // 4. Stream response back to client
     const encoder = new TextEncoder();
@@ -102,7 +89,7 @@ ${context}`;
         } 
       }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Chat API Error:", error);
     return new Response("An internal error occurred.", { status: 500 });
   }

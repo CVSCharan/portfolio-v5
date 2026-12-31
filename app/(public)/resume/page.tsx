@@ -1,8 +1,11 @@
 import { db } from "@/src/prisma/db";
 import { TemplateT1 } from "@/components/resume-templates/TemplateT1";
+import { recordKey, uniqueExperience, uniqueRecords, uniqueSkills } from "@/lib/portfolio-records";
 import { ResumeScreenView } from "@/components/ResumeScreenView";
 
 export const metadata = {
+  alternates: { canonical: "/resume" },
+  openGraph: { url: "/resume" },
   title: "Resume",
   description: "CVS Charan's resume — professional experience, skills, and education.",
 };
@@ -24,39 +27,39 @@ export default async function ResumePage() {
   const [
     settings,
     user,
-    experiences,
-    education,
-    skills,
+    experienceRows,
+    educationRows,
+    skillRows,
     certifications,
     languages,
     projects,
   ] = await Promise.all([
     db.orm.public.ResumeSettings.all().then((r) => r[0] ?? null),
-    db.orm.public.User.where({ email: "charan.cvs@gmail.com" }).all().then((r) => r[0] ?? null),
-    db.orm.public.Experience.orderBy((e) => e.order.asc()).all(),
-    db.orm.public.Education.orderBy((e) => e.order.asc()).all(),
+    db.orm.public.User.where({ email: "charan.cvs@gmail.com" }).select("name", "email", "bio").first(),
+    db.orm.public.Experience.orderBy([(e) => e.order.asc(), (e) => e.id.asc()]).all(),
+    db.orm.public.Education.orderBy([(e) => e.order.asc(), (e) => e.id.asc()]).all(),
     db.orm.public.Skill.all(),
     db.orm.public.Certification.orderBy((c) => c.order.asc()).all(),
     db.orm.public.Language.orderBy((l) => l.order.asc()).all(),
-    db.orm.public.Project.orderBy((p) => p.order.asc()).all(),
+    db.orm.public.Project.where({ isActive: true, isExperiment: false }).orderBy((p) => p.order.asc()).all(),
   ]);
+
+  const experiences = uniqueExperience(experienceRows);
+  const education = uniqueRecords(educationRows, ({ degree, institution, period }) => recordKey(degree, institution, period));
+  const skills = uniqueSkills(skillRows);
 
   const accentColor =
     THEME_COLORS[settings?.activeTheme ?? "blue"] ?? THEME_COLORS["blue"];
 
   /* For now only T1 is implemented — future: switch on settings?.activeTemplate */
   const resolvedUser = user ?? {
-    id: 0,
     name: "CVS Charan",
     email: "charan.cvs@gmail.com",
     bio: "AI-Augmented Full-Stack Developer blending Data Analytics with intelligent, scalable architecture.",
-    avatar: null,
-    story: null,
-    createdAt: "",
   };
 
   return (
-    <div>
+    <div className="resume-page">
       {/* ── SCREEN VIEW (Hidden on Print) ── */}
       <div className="print:hidden">
         <ResumeScreenView

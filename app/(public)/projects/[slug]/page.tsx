@@ -1,46 +1,52 @@
+import { cache } from "react";
 import { db } from "@/src/prisma/db";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ProjectDetailClient from "../../../../components/ProjectDetailClient";
+import { ProjectDetail } from "@/components/ProjectDetail";
+import { projectOgUrl } from "@/lib/og-url";
 
-// ISR: admin writes call revalidatePath; this is the backstop.
 export const revalidate = 300;
 
+const getProject = cache((slug: string) =>
+  db.orm.public.Project.where({ isActive: true, slug }).first()
+);
+
 export async function generateStaticParams() {
-  const projects = await db.orm.public.Project.where({ isActive: true }).all();
-  return projects.map((project) => ({ slug: project.slug }));
+  return db.orm.public.Project.where({ isActive: true }).select("slug").all();
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await db.orm.public.Project.where({ slug }).first();
-  if (!project?.isActive) notFound();
+  const project = await getProject(slug);
+  if (!project) return { title: "Project not found", robots: { index: false } };
 
+  const description = project.description || `Details about ${project.title}`;
   return {
-    title: `${project.title} | Projects`,
-    description: project.description || `Details about ${project.title}`,
+    title: project.title,
+    description,
+    alternates: { canonical: `/projects/${encodeURIComponent(slug)}` },
+    openGraph: {
+      title: project.title,
+      description,
+      url: `/projects/${encodeURIComponent(slug)}`,
+      type: "article",
+      images: [project.imageUrl ?? projectOgUrl(project)],
+    },
   };
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const project = await getProject(slug);
+  if (!project) notFound();
 
-  // Fetch all projects ordered canonically to compute index and next project
-  const allProjects = await db.orm.public.Project.where({ isActive: true }).orderBy([
-    (p) => p.order.asc(),
-    (p) => p.id.asc()
-  ]).all();
+  const navigation = await db.orm.public.Project
+    .where({ isActive: true, isExperiment: project.isExperiment })
+    .orderBy([(p) => p.order.asc(), (p) => p.id.asc()])
+    .select("title", "slug")
+    .all();
 
-  const currentIndex = allProjects.findIndex((p) => p.slug === slug);
-  if (currentIndex === -1) {
-    notFound();
-  }
-
-  const project = allProjects[currentIndex];
-  // Format as 2 digits, e.g. "07"
-  const projectIndexStr = (currentIndex + 1).toString().padStart(2, '0');
-  
-  // Wrap around or just null? Let's wrap around for continuous browsing
-  const nextProject = allProjects[(currentIndex + 1) % allProjects.length];
-
-  return <ProjectDetailClient project={project} projectIndex={projectIndexStr} nextProject={nextProject} />;
+  const index = navigation.findIndex((item) => item.slug === slug);
+  const next = navigation[index + 1] ?? (navigation.length > 1 ? navigation[0] : undefined);
+  return <ProjectDetail project={project} next={next} />;
 }

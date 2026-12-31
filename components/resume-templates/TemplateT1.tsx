@@ -126,9 +126,8 @@ export function TemplateT1({
   );
 
   /* Group experience by company, ordered */
-  const sortedExp = [...experiences].sort((a, b) => a.order - b.order);
   const expByCompany: { company: string; roles: ResumeExperience[] }[] = [];
-  for (const exp of sortedExp) {
+  for (const exp of experiences) {
     const existing = expByCompany.find((g) => g.company === exp.company);
     if (existing) existing.roles.push(exp);
     else expByCompany.push({ company: exp.company, roles: [exp] });
@@ -191,7 +190,7 @@ export function TemplateT1({
       {/* ══ Body: 2-column ══ */}
       <div className="grid grid-cols-[1fr_220px] gap-0 min-h-0">
         {/* ── LEFT column ── */}
-        <main className="px-10 py-7 space-y-7 border-r border-border">
+        <div className="px-10 py-7 space-y-7 border-r border-border">
           {/* Experience */}
           {expByCompany.length > 0 && (
             <section>
@@ -294,7 +293,7 @@ export function TemplateT1({
               </div>
             </section>
           )}
-        </main>
+        </div>
 
         {/* ── RIGHT column ── */}
         <aside className="px-6 py-7 space-y-7 bg-muted/20">

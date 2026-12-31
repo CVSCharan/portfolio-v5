@@ -1,23 +1,15 @@
 import Link from "next/link";
-import { Home } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
-      <p className="text-label text-muted-foreground">404 — Not Found</p>
-      <h1
-        className="text-display text-foreground"
-       
-      >
-        Lost in the void.
-      </h1>
-      <p className="text-muted-foreground max-w-sm leading-relaxed">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved.
-      </p>
-      <Link href="/" className="btn btn-primary btn-md gap-2">
-        <Home className="w-4 h-4" />
-        Back to Home
+    <section className="mx-auto max-w-2xl py-14 md:py-20">
+      <p className="portfolio-kicker mb-4">404</p>
+      <h1 className="portfolio-page-heading">Page not found</h1>
+      <p className="mt-4 text-muted-foreground">This page may have moved or been removed.</p>
+      <Link href="/projects" className="portfolio-button portfolio-button-primary mt-6">
+        Browse projects <ArrowRight size={16} aria-hidden />
       </Link>
-    </div>
+    </section>
   );
 }

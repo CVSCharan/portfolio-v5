@@ -10,7 +10,8 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/admin";
+  const requestedPath = searchParams.get("callbackUrl") ?? "";
+  const callbackUrl = /^\/admin(?:\/|$)/.test(requestedPath) ? requestedPath : "/admin";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

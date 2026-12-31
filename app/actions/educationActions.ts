@@ -35,6 +35,7 @@ export async function addEducation(data?: any) {
     order: data?.order ?? 999,
   });
   revalidatePath("/admin/education");
+  revalidatePath("/resume");
   return result;
 }
 
@@ -58,6 +59,7 @@ export async function updateEducation(id: number, data: any) {
     courses: coursesArray,
   });
   revalidatePath("/admin/education");
+  revalidatePath("/resume");
 }
 
 export async function deleteEducation(id: number) {
@@ -66,6 +68,7 @@ export async function deleteEducation(id: number) {
 
   await db.orm.public.Education.where({ id }).delete();
   revalidatePath("/admin/education");
+  revalidatePath("/resume");
 }
 
 export async function reorderEducation(
@@ -80,4 +83,5 @@ export async function reorderEducation(
     });
   }
   revalidatePath("/admin/education");
+  revalidatePath("/resume");
 }

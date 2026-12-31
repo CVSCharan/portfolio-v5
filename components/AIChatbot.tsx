@@ -1,186 +1,123 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { MessageSquare, X, Send, Sparkles, User, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Send, X } from "lucide-react";
+
+interface Message {
+  question: string;
+  answer: string;
+}
 
 export function AIChatbot() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<
-    { role: "user" | "bot"; content: string }[]
-  >([
-    {
-      role: "bot",
-      content:
-        "Hi, I'm Charan's AI assistant. You can ask me about his experience, technical stack, or projects.",
-    },
-  ]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, isOpen]);
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [messages]);
 
-  useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
-    window.addEventListener("open-ai-chat", handleOpen);
-    return () => window.removeEventListener("open-ai-chat", handleOpen);
-  }, []);
+  async function handleSend(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const question = input.trim();
+    if (isSending || !question) return;
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
-
-    const userMessage = input.trim();
-    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+    setMessages((previous) => [...previous, { question, answer: "" }]);
+    setIsSending(true);
     setInput("");
-    setIsLoading(true);
-    
-    // Add an empty bot message that we will stream into
-    setMessages((prev) => [...prev, { role: "bot", content: "" }]);
+
+    const updateAnswer = (answer: string) => {
+      setMessages((previous) => [...previous.slice(0, -1), { question, answer }]);
+    };
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ question: userMessage }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
       });
 
-      if (!response.ok) {
-        throw new Error(response.statusText);
+      if (response.status === 429) {
+        updateAnswer("You’ve reached the message limit. Try again in a minute.");
+        return;
       }
+      if (!response.ok || !response.body) throw new Error("Chat unavailable");
 
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder("utf-8");
-
-      if (reader) {
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let answer = "";
+      try {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-
-          const chunk = decoder.decode(value, { stream: true });
-          setMessages((prev) => {
-            const newMessages = [...prev];
-            const lastIndex = newMessages.length - 1;
-            newMessages[lastIndex] = {
-              ...newMessages[lastIndex],
-              content: newMessages[lastIndex].content + chunk,
-            };
-            return newMessages;
-          });
+          answer += value;
+          updateAnswer(answer);
         }
+      } finally {
+        reader.releaseLock();
       }
-    } catch (error) {
-      console.error("Chat error:", error);
-      setMessages((prev) => {
-        const newMessages = [...prev];
-        const lastIndex = newMessages.length - 1;
-        newMessages[lastIndex] = {
-          ...newMessages[lastIndex],
-          content: "Sorry, I encountered an error. Please try again later.",
-        };
-        return newMessages;
-      });
+      if (!answer.trim()) updateAnswer("I couldn’t generate a reply. Try asking about a specific project.");
+    } catch {
+      updateAnswer("The assistant is unavailable. You can still explore the projects or email Charan.");
     } finally {
-      setIsLoading(false);
+      setIsSending(false);
     }
-  };
+  }
 
   return (
     <>
-      {/* Floating Button */}
       <button
-        onClick={() => setIsOpen(true)}
-        aria-label="Open AI assistant"
-        className={`fixed bottom-6 right-6 p-4 bg-foreground text-background rounded-full shadow-lg hover:scale-105 hover:bg-foreground/90 transition-all z-50 flex items-center justify-center ${isOpen ? "scale-0 opacity-0 pointer-events-none" : "scale-100 opacity-100"}`}
+        ref={launcher}
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="portfolio-assistant-dialog"
+        onClick={() => dialog.current?.showModal()}
+        className="portfolio-text-link min-h-11"
       >
-        <Sparkles className="w-5 h-5" />
+        Open AI assistant <ArrowUpRight size={16} aria-hidden />
       </button>
 
-      {/* Chat Window */}
-      <div
-        className={`fixed bottom-6 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[380px] h-[500px] max-h-[80vh] bg-background border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 origin-bottom-right z-50 ${
-          isOpen
-            ? "scale-100 opacity-100 translate-y-0"
-            : "scale-90 opacity-0 translate-y-10 pointer-events-none"
-        }`}
+      <dialog
+        ref={dialog}
+        id="portfolio-assistant-dialog"
+        aria-labelledby="portfolio-assistant-title"
+        onClose={() => launcher.current?.focus()}
+        className="fixed inset-0 m-auto w-[min(32rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-2xl border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/55"
       >
-        {/* Header */}
-        <div className="bg-muted/30 border-b border-border p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-foreground">
-            <Sparkles className="w-4 h-4 text-muted-foreground" />
-            <h3 className="font-medium font-bricolage tracking-tight text-sm text-foreground">
-              Ask AI
-            </h3>
+        <div className="flex h-[min(33rem,83dvh)] flex-col">
+          <header className="flex items-center justify-between gap-2 border-b px-4 py-2.5">
+            <h2 id="portfolio-assistant-title" className="font-display text-xl font-bold">Ask about Charan’s work</h2>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close AI assistant"
+              className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted">
+              <X size={20} aria-hidden />
+            </button>
+          </header>
+          <div ref={log} role="log" aria-label="Conversation" aria-busy={isSending}
+            className="flex-1 space-y-4 overflow-auto p-4 text-sm">
+            <p className="text-muted-foreground">Ask about projects, technologies, or experience. Questions are sent to the AI service.</p>
+            {messages.map(({ question, answer }, index) => (
+              <div key={index} className="space-y-3">
+                <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap break-words rounded-xl bg-muted px-3 py-2.5"><span className="sr-only">You: </span>{question}</p>
+                <p className="max-w-[90%] whitespace-pre-wrap break-words leading-relaxed"><span className="sr-only">Assistant: </span>{answer || "Thinking…"}</p>
+              </div>
+            ))}
           </div>
-          <button
-            onClick={() => setIsOpen(false)}
-            aria-label="Close AI assistant"
-            className="text-muted-foreground hover:text-foreground transition-colors p-1"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Messages */}
-        <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-4 bg-background">
-          {messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`flex gap-3 items-end ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
-            >
-              <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-border/50 ${msg.role === "user" ? "bg-foreground text-background" : "bg-muted text-foreground"}`}
-              >
-                {msg.role === "user" ? (
-                  <User className="w-3.5 h-3.5" />
-                ) : (
-                  <Sparkles className="w-3 h-3" />
-                )}
-              </div>
-              <div
-                className={`px-4 py-3 rounded-2xl max-w-[85%] text-[15px] leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-muted text-foreground rounded-br-sm" : "bg-muted/40 border border-border/50 rounded-bl-sm text-foreground shadow-sm"}`}
-              >
-                {msg.content === "" && isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                ) : (
-                  msg.content
-                )}
-              </div>
+          <form onSubmit={handleSend} className="flex items-end gap-2 border-t p-3">
+            <div className="min-w-0 flex-1">
+              <label htmlFor="portfolio-assistant-input" className="sr-only">Your question</label>
+              <input id="portfolio-assistant-input" value={input} onChange={(event) => setInput(event.target.value)}
+                maxLength={500} required placeholder="Ask about a project"
+                className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground" />
             </div>
-          ))}
-          <div ref={messagesEndRef} />
+            <button type="submit" disabled={!input.trim() || isSending} aria-label="Send message"
+              className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground disabled:opacity-60">
+              <Send size={18} aria-hidden />
+            </button>
+          </form>
         </div>
-
-        {/* Input Form */}
-        <form
-          onSubmit={handleSend}
-          className="p-3 bg-background border-t border-border flex gap-2 items-center"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={isLoading}
-            placeholder="Ask anything..."
-            className="flex-1 bg-muted/40 border border-border/50 focus:border-foreground/30 rounded-full px-4 py-2.5 text-sm focus:outline-none transition-colors disabled:opacity-50 text-foreground placeholder:text-muted-foreground"
-          />
-          <button
-            type="submit"
-            disabled={!input.trim() || isLoading}
-            className="p-2.5 bg-foreground text-background rounded-full hover:bg-foreground/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
-          >
-            <Send className="w-4 h-4 ml-px" />
-          </button>
-        </form>
-      </div>
+      </dialog>
     </>
   );
 }
