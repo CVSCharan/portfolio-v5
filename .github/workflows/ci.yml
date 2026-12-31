@@ -10,9 +10,21 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     
-    # Needs a mock DATABASE_URL to build Next.js (Prisma Next will skip DB queries at build if dynamic, or try to emit the contract)
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: portfolio_test
+          POSTGRES_USER: portfolio_local
+          POSTGRES_PASSWORD: fixture_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portfolio_local -d portfolio_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
     env:
-      DATABASE_URL: "postgres://mock:mock@localhost:5432/mock?sslmode=disable"
+      DATABASE_URL: "postgres://portfolio_local:fixture_only@127.0.0.1:5432/portfolio_test"
       NEXTAUTH_SECRET: "mock-secret-for-ci-builds"
 
     steps:
@@ -22,7 +34,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: 20
+        node-version: 22
         cache: 'npm'
 
     - name: Install dependencies
@@ -30,6 +42,11 @@ jobs:
 
     - name: Emit Prisma Contract
       run: npm run contract:emit
+
+    - name: Initialize disposable portfolio fixtures
+      run: |
+        npx --no-install prisma db init --yes
+        psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -f e2e/fixtures.sql
 
     - name: Run Linter
       run: npm run lint

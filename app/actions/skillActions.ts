@@ -24,6 +24,8 @@ export async function addSkill(data: {
 
   const result = await db.orm.public.Skill.create(data);
   revalidatePath("/admin/skills");
+  revalidatePath("/resume");
+  revalidatePath("/skills");
   return result;
 }
 
@@ -36,6 +38,8 @@ export async function updateSkill(
 
   await db.orm.public.Skill.where({ id }).update(data);
   revalidatePath("/admin/skills");
+  revalidatePath("/resume");
+  revalidatePath("/skills");
 }
 
 export async function deleteSkill(id: number) {
@@ -44,4 +48,6 @@ export async function deleteSkill(id: number) {
 
   await db.orm.public.Skill.where({ id }).delete();
   revalidatePath("/admin/skills");
+  revalidatePath("/resume");
+  revalidatePath("/skills");
 }
