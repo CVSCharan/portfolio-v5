@@ -1,18 +1,28 @@
-import { db } from "../src/prisma/db"
-import { normalizeSkill, recordKey } from "../lib/portfolio-records"
 import { portfolioDatabaseUrl } from "../lib/database-url";
+import { db } from "../src/prisma/db"
 
 async function main() {
   portfolioDatabaseUrl("maintenance");
-  const email = "charan.cvs@gmail.com"
-  const existingUser = await db.orm.public.User.where({ email }).select("id").first()
-  if (!existingUser) await db.orm.public.User.create({
+  // Delete existing data to prevent duplicates
+  await db.orm.public.User.where({}).delete()
+  await db.orm.public.Experience.where({}).delete()
+  await db.orm.public.Skill.where({}).delete()
+  await db.orm.public.Project.where({}).delete()
+
+  const user = await db.orm.public.User.create({
     name: "CVS Charan",
-    email,
+    email: "charan.cvs@gmail.com",
     bio: "AI-Augmented Full-Stack Developer with a strong foundation in Data Analytics. I specialize in building intelligent and scalable web and mobile applications that leverage LLMs, prompt engineering, and AI automation. Experienced in integrating OpenAI APIs, LangChain/N8N, and Pinecone into dynamic real-world solutions. Adept at transforming business needs into impactful user-facing experiences using React, Node.js, and modern cloud tooling.",
     story: "My journey into software engineering is rooted in my academic background in Physics. Through my Master's at VIT University and my research fellowship at Mahindra University (where I focused on Solar Cells and High Entropy Alloys), I developed a deep appreciation for complex systems and data analysis. The transition to Full-Stack Development and AI integration felt like a natural progression—applying rigorous analytical thinking to build scalable, intelligent digital experiences. I believe in pushing the boundaries of what web applications can do by leveraging Large Language Models, prompt engineering, and modern cloud architecture.",
+    avatar: "/avatar.jpg", // Ensure this exists or use a placeholder
   });
 
+  console.log(`Created user: ${user.name}`)
+
+  // 2. Clear existing data to prevent duplicates
+
+
+  // 2.5 Create Education
   const educationList = [
     {
       degree: "Research Fellowship, Teaching Assistantship - Physics (Solar Cells / HEA)",
@@ -34,16 +44,10 @@ async function main() {
     }
   ]
 
-  const educationRows = await db.orm.public.Education.select("degree", "institution", "period").all()
-  const educationKeys = new Set(educationRows.map(({ degree, institution, period }) => recordKey(degree, institution, period)))
   for (const edu of educationList) {
-    const key = recordKey(edu.degree, edu.institution, edu.period)
-    if (educationKeys.has(key)) continue
     await db.orm.public.Education.create(edu)
-    educationKeys.add(key)
   }
-
-
+  console.log("Created education")  // 3. Create Experiences
   const experiences = [
     {
       title: "Senior Data Analyst",
@@ -77,14 +81,10 @@ async function main() {
     }
   ]
 
-  const experienceRows = await db.orm.public.Experience.select("title", "company", "period").all()
-  const experienceKeys = new Set(experienceRows.map(({ title, company, period }) => recordKey(title, company, period)))
   for (const exp of experiences) {
-    const key = recordKey(exp.title, exp.company, exp.period)
-    if (experienceKeys.has(key)) continue
     await db.orm.public.Experience.create(exp)
-    experienceKeys.add(key)
   }
+  console.log("Created experiences")
 
   // 4. Create Skills
   const skills = [
@@ -116,15 +116,10 @@ async function main() {
     { name: "n8n", level: 85, categories: ["Tools"] },
   ]
 
-  const skillRows = await db.orm.public.Skill.select("name").all()
-  const skillKeys = new Set(skillRows.map(({ name }) => recordKey(normalizeSkill(name))))
   for (const skill of skills) {
-    const name = normalizeSkill(skill.name)
-    const key = recordKey(name)
-    if (skillKeys.has(key)) continue
-    await db.orm.public.Skill.create({ ...skill, name })
-    skillKeys.add(key)
+    await db.orm.public.Skill.create(skill)
   }
+  console.log("Created skills")
 
   // 5. Create Projects
   const projects = [
@@ -181,12 +176,8 @@ async function main() {
     }
   ]
 
-  const projectRows = await db.orm.public.Project.select("slug").all()
-  const slugs = new Set(projectRows.map(({ slug }) => slug))
   for (const project of projects) {
-    if (slugs.has(project.slug)) continue
     await db.orm.public.Project.create(project)
-    slugs.add(project.slug)
   }
   console.log("Created projects")
 

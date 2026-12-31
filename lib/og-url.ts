@@ -26,7 +26,7 @@ export function projectOgUrl(
     project.techStack.slice(0, 5).forEach((tag) => params.append("tag", tag));
   }
 
-  // Always use NEXT_PUBLIC_SITE_URL so the URL is absolute.
+  // Use the reviewed site origin so the URL is absolute.
   // Next.js treats relative paths with query strings as localPatterns requiring strict search whitelisting.
   // Absolute URLs are processed via remotePatterns, which we already configured for this domain.
   const base = siteOrigin();
