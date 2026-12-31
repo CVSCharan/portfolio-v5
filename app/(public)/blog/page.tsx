@@ -3,6 +3,8 @@ import BlogClient from "@/components/BlogClient";
 import { getPaginatedBlogs, getUniqueTags } from "@/app/actions/blogActions";
 
 export const metadata = {
+  alternates: { canonical: "/blog" },
+  openGraph: { url: "/blog" },
   title: "Blog",
   description: "Writing about software engineering, web development, AI, and more.",
 };

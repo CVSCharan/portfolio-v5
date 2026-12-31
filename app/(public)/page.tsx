@@ -1,8 +1,14 @@
+import { siteOrigin } from "@/lib/site-url";
 import { db } from "@/src/prisma/db";
 import { HomeClient } from "@/components/HomeClient";
 
 // ISR: admin writes call revalidatePath, and this is the backstop.
 export const revalidate = 300;
+
+export const metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: siteOrigin() },
+};
 
 async function getUser() {
   const byEmail = await db.orm.public.User.where({ email: "charan.cvs@gmail.com" }).all().first();

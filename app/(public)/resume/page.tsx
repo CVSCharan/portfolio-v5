@@ -3,6 +3,8 @@ import { TemplateT1 } from "@/components/resume-templates/TemplateT1";
 import { ResumeScreenView } from "@/components/ResumeScreenView";
 
 export const metadata = {
+  alternates: { canonical: "/resume" },
+  openGraph: { url: "/resume" },
   title: "Resume",
   description: "CVS Charan's resume — professional experience, skills, and education.",
 };

@@ -2,6 +2,8 @@ import { db } from "@/src/prisma/db";
 import SkillsClient from "@/components/SkillsClient";
 
 export const metadata = {
+  alternates: { canonical: "/skills" },
+  openGraph: { url: "/skills" },
   title: "Skills",
   description: "Technical skills, tools, and technologies I work with.",
 };

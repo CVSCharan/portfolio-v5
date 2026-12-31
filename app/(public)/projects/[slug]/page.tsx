@@ -12,10 +12,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = await db.orm.public.Project.where({ slug }).first();
+  const project = await db.orm.public.Project.where({ slug, isActive: true }).first();
   if (!project?.isActive) notFound();
 
+  const canonical = `/projects/${encodeURIComponent(slug)}`;
   return {
+    alternates: { canonical },
+    openGraph: { url: canonical, title: project.title, type: "article" },
     title: `${project.title} | Projects`,
     description: project.description || `Details about ${project.title}`,
   };
@@ -38,7 +41,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const project = allProjects[currentIndex];
   // Format as 2 digits, e.g. "07"
   const projectIndexStr = (currentIndex + 1).toString().padStart(2, '0');
-  
+
   // Wrap around or just null? Let's wrap around for continuous browsing
   const nextProject = allProjects[(currentIndex + 1) % allProjects.length];
 
