@@ -15,15 +15,6 @@ interface ExperienceRecord {
   order: number;
 }
 
-/* ── Animation helpers ──────────────────────────────────────── */
-function fadeUp(delay = 0) {
-  return {
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: "easeOut" as const },
-  };
-}
-
 export function ExperienceClient({
   experiences,
 }: {
@@ -39,11 +30,8 @@ export function ExperienceClient({
           HERO
       ════════════════════════════════════════════════════ */}
       <ChapterHero
-        chapter="04"
-        metaLabel="Career"
-        titlePrefix="The "
-        titleAccent="Journey."
-        description="Professional history — roles, companies, and what was built."
+        titlePrefix="Experience"
+        description="Roles and projects across data analytics and software development."
       >
         {/* Animated rule */}
         <motion.div
@@ -54,10 +42,7 @@ export function ExperienceClient({
         />
 
         {/* Stats strip */}
-        <motion.div
-          {...fadeUp(0.55)}
-          className="mt-8 flex flex-wrap gap-x-10 gap-y-3"
-        >
+        <div className="mt-8 flex flex-wrap gap-x-10 gap-y-3">
           {[
             { value: "4+", label: "Years" },
             { value: `${experiences.length}`, label: "Roles" },
@@ -70,12 +55,12 @@ export function ExperienceClient({
               >
                 {value}
               </span>
-              <span className="text-sm text-muted-foreground font-medium">
+              <span className="text-sm text-foreground font-medium">
                 {label}
               </span>
             </div>
           ))}
-        </motion.div>
+        </div>
       </ChapterHero>
 
       {/* ════════════════════════════════════════════════════
@@ -119,7 +104,7 @@ export function ExperienceClient({
                 >
                   {/* Row: index · title + company · period */}
                   <div className="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4">
-                    <span className="text-label text-muted-foreground/30 tabular-nums text-right select-none">
+                    <span className="text-label text-muted-foreground tabular-nums text-right select-none">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <div>
@@ -133,7 +118,7 @@ export function ExperienceClient({
                         · {exp.company}
                       </span>
                     </div>
-                    <span className="flex items-center gap-2 text-xs font-mono text-muted-foreground/50 shrink-0">
+                    <span className="flex items-center gap-2 text-xs font-mono text-muted-foreground shrink-0">
                       {exp.period.toLowerCase().includes("present") && (
                         <span className="relative flex h-2 w-2">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -164,8 +149,6 @@ export function ExperienceClient({
           )}
         </div>
       </section>
-
-
 
     </div>
   );

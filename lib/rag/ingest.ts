@@ -1,3 +1,4 @@
+import { recordKey, uniqueExperience, uniqueRecords, uniqueSkills } from "@/lib/portfolio-records";
 import { db } from "@/src/prisma/db";
 
 interface Chunk {
@@ -13,14 +14,14 @@ export async function ingestPortfolioContent() {
   }
 
   // 1. Fetch all content
-  const users = await db.orm.public.User.all();
-  const user = users[0] ?? null;
-  const experiences = await db.orm.public.Experience.all();
-  const projects = await db.orm.public.Project.all().then(arr => arr.filter((p: any) => p.isActive));
-  const skills = await db.orm.public.Skill.all();
-  const education = await db.orm.public.Education.all();
+  const user = await db.orm.public.User.where({ email: "charan.cvs@gmail.com" }).select("id", "bio", "story").first();
+  const experiences = uniqueExperience(await db.orm.public.Experience.orderBy((e) => e.id.asc()).all());
+  const projects = await db.orm.public.Project.where({ isActive: true }).all();
+  const skills = uniqueSkills(await db.orm.public.Skill.all());
+  const education = uniqueRecords(await db.orm.public.Education.orderBy((e) => e.id.asc()).all(),
+    ({ degree, institution, period }) => recordKey(degree, institution, period));
   const certs = await db.orm.public.Certification.all();
-  const blogs = await db.orm.public.BlogPost.all().then(arr => arr.filter((p: any) => p.published));
+  const blogs = await db.orm.public.BlogPost.where({ published: true }).all();
 
   const chunks: Chunk[] = [];
 
@@ -127,13 +128,14 @@ export async function ingestPortfolioContent() {
   for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
     const batch = chunks.slice(i, i + BATCH_SIZE);
     
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents?key=${process.env.GOOGLE_AI_API_KEY}`, {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_AI_API_KEY },
       body: JSON.stringify({
         requests: batch.map(c => ({
           model: "models/gemini-embedding-001",
           content: { parts: [{ text: c.text }] },
+          outputDimensionality: 768,
         })),
       }),
     });
@@ -150,10 +152,6 @@ export async function ingestPortfolioContent() {
       const chunk = batch[j];
       const vector = vectors[j];
       
-      // We must strictly cast to exactly 768 dimensions in the vector string if we mapped it, 
-      // but outputDimensionality is not supported in the LangChain wrapper by default for Gemini.
-      // Actually, gemini-embedding-001 is 768 dimensions. text-embedding-004 is varying.
-      // The wrapper uses the model's default. Let's make sure we insert properly.
       const vectorString = `[${vector.join(",")}]`;
 
       const plan = db.raw.sql`

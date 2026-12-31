@@ -7,12 +7,9 @@ import { useState } from "react";
 export function ShareButtons({ title, url }: { title: string; url: string }) {
   const [copied, setCopied] = useState(false);
 
-  // We construct the full URL on the client to avoid SSR mismatch
-  const fullUrl = typeof window !== "undefined" ? window.location.href : url;
-
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(fullUrl);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (e) {
@@ -24,12 +21,12 @@ export function ShareButtons({ title, url }: { title: string; url: string }) {
     {
       name: "Twitter",
       icon: FaTwitter,
-      href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(fullUrl)}`,
+      href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
     },
     {
       name: "LinkedIn",
       icon: FaLinkedin,
-      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(fullUrl)}`,
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
     }
   ];
 

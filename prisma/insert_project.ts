@@ -1,6 +1,8 @@
 import { db } from "../src/prisma/db"
+import { portfolioDatabaseUrl } from "../lib/database-url";
 
 async function main() {
+  portfolioDatabaseUrl("maintenance");
   const project = {
     title: "URL Shortener Monolith",
     slug: "url-shortener-monolith",

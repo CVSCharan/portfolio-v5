@@ -56,15 +56,19 @@ export function TableOfContents() {
         <h3 className="font-semibold text-sm tracking-wide uppercase text-muted-foreground" >
           On this page
         </h3>
-        <button 
-          onClick={() => setIsExpanded(!isExpanded)} 
+        <button
+          type="button"
+          aria-label="On this page"
+          aria-expanded={isExpanded}
+          aria-controls="article-contents"
+          onClick={() => setIsExpanded(!isExpanded)}
           className="lg:hidden p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors"
         >
           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
       </div>
 
-      <nav className={`lg:block ${isExpanded ? "block" : "hidden"}`}>
+      <nav id="article-contents" aria-label="On this page" className={`lg:block ${isExpanded ? "block" : "hidden"}`}>
         <ul className="space-y-2.5 text-sm">
           {headings.map((heading) => (
             <li

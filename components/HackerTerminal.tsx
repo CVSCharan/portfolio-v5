@@ -95,7 +95,9 @@ export function HackerTerminal() {
   }, [isOpen]);
 
   return (
-    <AnimatePresence>
+    <>
+      <button type="button" className="portfolio-button" onClick={() => setIsOpen(true)}>Open terminal demo</button>
+      <AnimatePresence>
       {isOpen && (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -129,6 +131,7 @@ export function HackerTerminal() {
           </FocusLock>
         </motion.div>
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+    </>
   );
 }
