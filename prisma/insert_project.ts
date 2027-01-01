@@ -1,6 +1,5 @@
 import { portfolioDatabaseUrl } from "../lib/database-url";
 import { db } from "../src/prisma/db"
-import { portfolioDatabaseUrl } from "../lib/database-url";
 
 async function main() {
   portfolioDatabaseUrl("maintenance");
