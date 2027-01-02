@@ -1,0 +1,122 @@
+name: Diag-Lockfile-S3R1-WP03B
+
+# Isolated S3.R1 diagnostic workflow for the @emnapi lockfile EUSAGE failure.
+# Does NOT modify or weaken ci.yml. Separate file; used only to reproduce and
+# repair the Linux lockfile, then upload the regenerated manifest as evidence.
+
+on:
+  push:
+    branches: [ "fix/portfolio-env-isolation-and-canonical-seo" ]
+  workflow_dispatch:
+
+jobs:
+  reproduce-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: write
+
+    env:
+      HUSKY: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (exact CI toolchain 22.24.0 / npm 10.9.9)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+          cache: 'npm'
+
+      - name: Record toolchain and manifest hashes
+        run: |
+          echo "node: $(node -v)"
+          echo "npm: $(npm -v)"
+          echo "os: $(uname -srm)"
+          echo "arch: $(uname -m)"
+          echo "package.json committed: $(git rev-parse HEAD:package.json)"
+          echo "package-lock.json committed: $(git rev-parse HEAD:package-lock.json)"
+
+      - name: Reproduce npm ci failure (as in mandatory CI)
+        id: ci-repro
+        run: |
+          set +e
+          npm ci --ignore-scripts > ci-repro.log 2>&1
+          echo "repro_exit=$?" > exit-code.txt
+          cat exit-code.txt
+          cat ci-repro.log
+        continue-on-error: true
+
+      - name: Trace @emnapi dependency references
+        run: |
+          echo "=== top-level @emnapi entries in committed lockfile ==="
+          grep -n '"node_modules/@emnapi/' package-lock.json || echo "(none)"
+          echo "=== who depends on @emnapi/runtime ^1.11.3 (top level) ==="
+          grep -n -B20 '"@emnapi/runtime": "\^1.11.3"' package-lock.json \
+            | grep -E '"node_modules/|"version"' | head -20
+          echo "=== who depends on @emnapi/core (top level) ==="
+          grep -n -B20 '"@emnapi/core"' package-lock.json \
+            | grep -E '"node_modules/|"version"' | head -20
+          echo "=== npm ls emnapi (committed state) ==="
+          npm ls @emnapi/runtime @emnapi/core 2>&1 | head -40 || true
+
+      - name: Regenerate lockfile on Linux (clean, no stale node_modules)
+        run: |
+          rm -rf node_modules
+          npm install --ignore-scripts > install.log 2>&1
+          echo "install_exit=$?" > install-exit.txt
+          cat install-exit.txt
+          tail -25 install.log
+
+      - name: Verify npm ci with regenerated lockfile
+        run: |
+          set +e
+          npm ci --ignore-scripts > ci-verify.log 2>&1
+          echo "ci_verify_exit=$?" > ci-verify-exit.txt
+          cat ci-verify-exit.txt
+          tail -15 ci-verify.log
+        continue-on-error: true
+
+      - name: Lockfile diff and emnapi state after regeneration
+        run: |
+          echo "=== regenerated lockfile hash ==="
+          git hash-object package-lock.json
+          echo "=== committed lockfile hash ==="
+          git rev-parse HEAD:package-lock.json
+          echo "=== diff stat ==="
+          git diff --stat package.json package-lock.json || true
+          echo "=== top-level @emnapi entries now ==="
+          grep -n '"node_modules/@emnapi/' package-lock.json || echo "(none)"
+          echo "=== npm ls emnapi (regenerated state) ==="
+          npm ls @emnapi/runtime @emnapi/core 2>&1 | head -40 || true
+
+      - name: Upload regenerated lockfile as evidence/artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-lockfile
+          path: |
+            package-lock.json
+            ci-repro.log
+            ci-verify.log
+            install.log
+            exit-code.txt
+            ci-verify-exit.txt
+
+      - name: Publish diagnostic summary
+        if: always()
+        run: |
+          {
+            echo "## S3.R1 WP-03B Linux diagnostic"
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| npm ci reproduce exit | $(cat exit-code.txt 2>/dev/null || echo N/A) |"
+            echo "| npm install exit | $(cat install-exit.txt 2>/dev/null || echo N/A) |"
+            echo "| npm ci verify exit | $(cat ci-verify-exit.txt 2>/dev/null || echo N/A) |"
+            echo "| committed lockfile | $(git rev-parse HEAD:package-lock.json) |"
+            echo "| regenerated lockfile | $(git hash-object package-lock.json) |"
+          } > summary.json
+          cat summary.json
