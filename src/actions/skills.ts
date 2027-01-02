@@ -23,6 +23,7 @@ export async function createSkill(data: {
   revalidatePath("/admin/skills");
   revalidatePath("/skills");
   revalidatePath("/");
+  revalidatePath("/resume");
 }
 
 export async function updateSkill(id: number, data: {
@@ -37,6 +38,7 @@ export async function updateSkill(id: number, data: {
   revalidatePath("/admin/skills");
   revalidatePath("/skills");
   revalidatePath("/");
+  revalidatePath("/resume");
 }
 
 export async function deleteSkill(id: number) {
@@ -46,4 +48,5 @@ export async function deleteSkill(id: number) {
   revalidatePath("/admin/skills");
   revalidatePath("/skills");
   revalidatePath("/");
+  revalidatePath("/resume");
 }

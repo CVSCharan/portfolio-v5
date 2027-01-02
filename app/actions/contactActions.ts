@@ -1,5 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
+
+const CONTACT_WINDOW_MS = 10 * 60 * 1000;
+const MAX_CONTACTS_PER_CLIENT = 5;
+
 export type ContactResult =
   | { success: true }
   | { success: false; error: string };
@@ -32,6 +38,26 @@ export async function sendContactMessage(
   }
   if (!message?.trim() || message.trim().length < 10) {
     return { success: false, error: "Message must be at least 10 characters." };
+  }
+  if (
+    name.length > 200 ||
+    email.length > 320 ||
+    message.length > 20000 ||
+    (subject?.length ?? 0) > 300
+  ) {
+    return { success: false, error: "One or more fields are too long." };
+  }
+
+  /* ── Throttle automated submissions ─────────────────────── */
+  const headerList = await headers();
+  const ip = (headerList.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+  const { ok } = await rateLimit(
+    `contact:ip:${clientKey(ip, null)}`,
+    MAX_CONTACTS_PER_CLIENT,
+    CONTACT_WINDOW_MS
+  );
+  if (!ok) {
+    return { success: false, error: "Too many messages. Please try again later." };
   }
 
   const toEmail = process.env.CONTACT_TO_EMAIL ?? "charan.cvs@gmail.com";

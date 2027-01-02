@@ -1,4 +1,6 @@
+import { siteOrigin } from "@/lib/site-url";
 import { db } from "@/src/prisma/db";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import Link from "next/link";
@@ -14,14 +16,22 @@ export async function generateStaticParams() {
   return posts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await db.orm.public.BlogPost.where({ slug, published: true }).first();
-  if (!post) return { title: "Post Not Found" };
-  
+  if (!post) return { title: "Post Not Found", robots: { index: false } };
+
+  const description = post.excerpt || "A blog post by CVS CHARAN";
   return {
     title: `${post.title} - CVS CHARAN`,
-    description: post.excerpt || "A blog post by CVS CHARAN",
+    description,
+    alternates: { canonical: `/blog/${encodeURIComponent(slug)}` },
+    openGraph: {
+      title: post.title,
+      description,
+      url: `/blog/${encodeURIComponent(slug)}`,
+      type: "article",
+    },
   };
 }
 
@@ -42,7 +52,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   // Format date
   const dateStr = post.createdAt ? new Date(post.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
-  const postUrl = `https://cvscharan.com/blog/${post.slug}`; // Fallback base URL if needed
+  const postUrl = new URL(`/blog/${encodeURIComponent(post.slug)}`, siteOrigin()).href;
 
   return (
     <div className="-mx-5 md:-mx-10 bg-background overflow-x-hidden">

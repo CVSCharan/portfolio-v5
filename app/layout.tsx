@@ -1,9 +1,9 @@
+import { siteOrigin } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SuppressNextThemesWarning } from "@/components/SuppressNextThemesWarning";
-import { HackerTerminal } from "@/components/HackerTerminal";
 
 /* ── Fonts ──────────────────────────────────────────── */
 const plusJakarta = Plus_Jakarta_Sans({
@@ -27,14 +27,16 @@ const geistMono = Geist_Mono({
 });
 
 /* ── Metadata ───────────────────────────────────────── */
+const siteUrl = siteOrigin();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "CVS Charan — Full-Stack Engineer",
     template: "%s · CVS Charan",
   },
   description:
-    "AI-Augmented Full-Stack Developer specialising in Next.js, cloud architecture, and data-driven web applications.",
+    "CVS Charan builds web applications with AI and data. Explore selected projects, engineering notes, and experience.",
   keywords: [
     "Full-Stack Developer",
     "Next.js",
@@ -51,8 +53,16 @@ export const metadata: Metadata = {
     siteName: "CVS Charan",
     title: "CVS Charan — Full-Stack Engineer",
     description:
-      "AI-Augmented Full-Stack Developer specialising in Next.js, cloud architecture, and data-driven web applications.",
+      "CVS Charan builds web applications with AI and data. Explore selected projects, engineering notes, and experience.",
   },
+};
+
+/* ── Structured data (facts shown on the site only) ─── */
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "CVS Charan",
+  url: siteUrl,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -63,6 +73,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-[100dvh] flex flex-col bg-background text-foreground antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <SuppressNextThemesWarning />
         <ThemeProvider
           attribute="class"
@@ -71,7 +85,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           disableTransitionOnChange
         >
           {children}
-          <HackerTerminal />
         </ThemeProvider>
       </body>
     </html>

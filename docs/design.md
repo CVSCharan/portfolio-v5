@@ -1,6 +1,6 @@
 # Design System — CVS Charan Portfolio v5
 
-> **Last updated:** 2026-09-03 (Home-aligned redesign, Phase 1–3)  
+> **Last updated:** 2026-09-25 (design audit — Phase 1 fixes: stale copy, color violations, conversion funnel, motion alignment)  
 > **Source of truth for:** color, typography, layout patterns, page structure, component tokens
 
 ---
@@ -26,6 +26,16 @@ Exactly **3 design colors + 1 status exception**. No others may be introduced wi
 | `--border` | `#e4e4e7` | `#27272a` | All dividers, card borders, `h-px` rules |
 | `bg-muted/20–25` | `~f4f4f5 @22%` | — | Deprecated (caused "muddy white" issue). Use fully transparent + borders instead. |
 | **Status green** | `#22c55e` | `#4ade80` | **Exception: pulsing availability dot only.** Never text, never backgrounds, never decorative use. |
+
+### Design decisions confirmed and preserved (Audit 2026-09-25)
+
+**Stats numbers (`4+`, `20+`) in `text-secondary` — deliberate exception, not a violation.**
+Coloring these stats with `text-secondary` was explicitly proposed and signed off during the v3 Home-Aligned redesign as one of two highest-impact, lowest-risk tweaks. It was confirmed live in dark mode. The new audit's claim that this "violates the one-accent rule" was considered and rejected — the one-accent rule governs hero headlines; a bento stat number is a different semantic category. Do not change without a fresh explicit decision.
+
+**Status dot `bg-secondary` → status green — correct fix, correct reasoning:**
+The status dot in the bento tile was using `bg-secondary` (`#2563eb` light / `#39ff14` dark). The problem is not accent-scarcity; it is that `--secondary` is theme-dependent, so the dot renders **blue** in light mode — which carries no semantic "available/online" meaning. Fixed to `bg-green-500` / `bg-green-400` (theme-independent semantic green), matching the hero nav dot and the experience row marker. The established status-green exception covers this.
+
+**`--secondary` radial gradient blobs on bento tiles** — permitted at `opacity ≤ 0.12` as a ghost hint, not a colour statement.
 
 ### The "one blue word" principle
 Each page gets exactly one accent moment in its hero headline:
@@ -87,6 +97,16 @@ Inner pages do NOT use `-mt-28` — content sits naturally below the nav.
 ### Section alternation pattern
 Sections no longer use `bg-muted` fractions for alternating backgrounds due to a "muddy white" appearance on light mode. All full-width sections use the default transparent/white background.
 Separation is handled entirely by: `border-t border-border`.
+
+### Ghost chapter number opacity
+
+Both `HomeClient` (hero `01`) and `ChapterHero` (inner pages) hardcode **`opacity: 0.08`**. This is the confirmed code value — do not change without verifying both files. (An earlier audit claimed `0.04` or `0.06`; both figures were wrong; code confirmed `0.08` in both components.)
+
+### CTA placement rule — established and locked
+
+`CollaborateCTA` appears on **Home and Projects only**. This was settled deliberately:
+- Experience, About, Skills, and Blog sidebar CTAs were all explicitly rejected for the same reason: CTA scarcity preserves impact.
+- Do not add `CollaborateCTA` to any other page without explicitly deciding to reverse this rule.
 
 ---
 
@@ -167,16 +187,58 @@ Every public page follows this skeleton:
 
 ## Animation Rules
 
-### Motion principles
-- Entry: `fadeUp` (opacity 0→1, y 24→0, 0.6s easeOut) for most elements
-- Headlines: `reveal` (clip from bottom, y 105%→0, 0.75s easeOut)
-- Rules: `scaleX` (0→1, originX left, 0.7s easeOut)
-- Scroll: `whileInView` with `viewport={{ once: true, margin: "-60px" }}` — fires once
-- Stagger: delay increments of `0.06–0.1s` per item
+### Motion philosophy
+> Motion serves the content — it must never perform itself. Animations should be invisible to the conscious eye but deeply felt as polish.
+
+Inspired by Linear, Vercel, and Stripe — not typical portfolio templates.
+
+### Transition config
+```ts
+// Used everywhere. No spring, no bounce.
+const easeTransition = {
+  duration: 0.55,
+  ease: [0.25, 0.1, 0.25, 1], // CSS cubic-bezier equivalent
+};
+```
+
+### Entry patterns by element
+
+| Element | Pattern | Notes |
+|---|---|---|
+| Featured project card | `opacity: 0 → 1` only | **No y-translation.** Content does not jump. |
+| Featured card stagger | `delay: index * 0.12s` | 120ms per card |
+| Grid card | `opacity: 0, scale: 0.98 → 1` | Card "materialises" — microscopic grow |
+| Grid card stagger | `delay: (index % 3) * 0.08s` | 80ms — readable, intentional |
+| Filter bar / section headings | `opacity: 0 → 1` only | Pure dissolve, no y |
+| Headlines | `reveal` — clip from bottom, `y: 105% → 0`, 0.75s | Use `animate`, not `whileInView` |
+| `h-px` rules | `scaleX: 0 → 1`, `originX: left`, 0.7s | |
+| **Bento tiles** | `opacity: 0 → 1` only | **No y-translation.** Same rule as featured cards — bento scroll entry must be a dissolve, not a "bubble up". A `y: 18 → 0` on bento feels templated and violates the editorial motion principle. |
+| **Stats / display numbers** | `opacity: 0 → 1` only | No y or scale — numbers materialising feels gimmicky. |
+
+### Featured card parallax
+- Range: `-8% to +8%` (deepened from original ±5% for clear depth perception)
+- Driven by `useScroll` on the card ref, `useTransform` on `scrollYProgress`
+- Container: `h-[116%]`, `top: -8%` to allow travel without white edges
+
+### Micro-animation: FlickerNumber
+A digit-flicker effect on the featured project index counter (`01`, `02`…):
+- Fires once when the card enters view (`onAnimationComplete` → `setInView(true)`)
+- Cycles 8 random digits at 40ms intervals, then resolves to the real value
+- Rendered in `font-mono`, `tracking-[0.2em]`, `text-muted-foreground/50`
+- Purpose: signals editorial craft without gimmick
+
+### Image hover
+| Context | Scale | Extra |
+|---|---|---|
+| Featured card image | `scale-[1.04]` | — |
+| Grid card image | `scale-[1.03]` | + `brightness-105` |
+
+### Featured card hover accent
+A `2px` left-edge accent line (bg-secondary) with `scale-y-0 → scale-y-100`, `origin-bottom`, 500ms transition. Creates a subtle but purposeful visual anchor on hover without distracting from the image.
 
 ### Accessibility
 ```css
-/* globals.css — covers ALL CSS @keyframes (marquee, island-in, fade-up…) */
+/* globals.css — covers ALL CSS @keyframes */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -186,7 +248,7 @@ Every public page follows this skeleton:
   }
 }
 ```
-Framer Motion v10+ additionally auto-respects `prefers-reduced-motion` on all `motion.*` components. No per-component guards needed.
+All `motion.*` components check `useReducedMotion()` and collapse to `{ opacity: 1, scale: 1 }` with zero delay when true.
 
 ---
 
@@ -279,44 +341,88 @@ See `docs/rag-chatbot.md` for the full technical specification.
 
 ---
 
-## Project Cover Images (OG Generation)
+## Project Cover Images — Three-Tier Fallback Chain
 
-Project cover images are dynamically generated via a Next.js Edge Function at
-`/api/og/project/v1`. No static image files are required — images are created on demand
-from project data and cached globally at the CDN edge.
+Project cover images use a strict priority chain implemented in `projectCoverUrl()` in `lib/og-url.ts`:
 
-### How it works
-
-The `projectOgUrl()` helper in `lib/og-url.ts` builds a deterministic URL:
 ```
-/api/og/project/v1?title=URL+Shortener+Monolith&desc=A+Python+SSR+app&tags=FastAPI%2CPython
+1. project.imageUrl           → Manual, curated override (set via Admin UI)
+2. project.cachedScreenshotUrl → Admin-triggered live screenshot (cached in DB)
+3. projectOgUrl(project)      → Deterministic text-based OG card (zero dependencies)
 ```
-Components use `project.imageUrl ?? projectOgUrl(project)` — if a manual `imageUrl` is set
-on a project record (via the Admin UI), it takes priority. If null, the generated URL is used.
 
-### Two canvas sizes
+This ensures something **always** renders — no broken images, no empty slots.
 
+### Tier 1: Manual Override (`imageUrl`)
+Set via the Admin Project form. Takes absolute priority. Use for curated, hand-picked images.
+
+### Tier 2: Cached Screenshot (`cachedScreenshotUrl`)
+Generated on-demand by an admin-triggered Server Action (`app/actions/screenshotActions.ts`).
+Uses the Microlink API with `waitUntil: networkidle0` and `waitForTimeout: 3000` to avoid
+capturing JavaScript preloaders (the "black rectangle" bug).
+
+- Stored in the DB alongside `screenshotUpdatedAt`
+- Regenerated via the "Regenerate Screenshot" button in the Admin Project form
+- Never auto-triggered on page load — protects the 25/day free API quota
+- `MICROLINK_API_KEY` in `.env` doubles the daily limit (free tier signup)
+
+```ts
+// lib/microlink.ts
+export async function fetchMicrolinkScreenshot(demoUrl: string): Promise<string | null>
+```
+
+### Tier 3: Generated OG Card (`/api/og/project/v1`)
+Next.js Edge Function using Vercel OG (Satori engine). No static files needed.
+
+**Query params:**
+- `?title=` — project title (required)
+- `?desc=` — description (optional, 2-line clamp enforced in render)
+- `?tag=React&tag=Node` — **repeated params, one per tag** (HTTP array convention)
+  - Avoids the asymmetric encode/decode bug of comma-separated lists
+  - Read with `searchParams.getAll("tag")`
+- `?ratio=cinema` — switches canvas to `2100×900`
+
+**Two canvas sizes:**
 | Param | Canvas | Ratio | Consumer |
 |---|---|---|---|
-| _(default)_ | `1200 × 630` | 1.91:1 | Featured card (`aspect-[16/10]`), grid card (`h-40`) |
-| `?ratio=cinema` | `2100 × 900` | 2.33:1 | Project detail hero (`aspect-[21/9]`) |
+| _(default)_ | `1200 × 630` | 1.91:1 | Featured card, grid card |
+| `?ratio=cinema` | `2100 × 900` | 2.33:1 | Project detail cinema hero (`21/9`) |
 
-The cinema canvas is a native 21:9 match — `object-cover` crops nothing.
+**Design spec:**
+- Background: `#09090b` (zinc-950)
+- Heading: Bricolage Grotesque 700 — first word in `#2563eb`, rest in `#fafafa`
+- Badges: `bg #18181b`, `border #27272a`, `text #a1a1aa` — **NEUTRAL, never accent**
+- Title: `-webkit-line-clamp: 3` — long titles never push content off-canvas
+- Description: `-webkit-line-clamp: 2` — enforced in Satori render, not just design intent
 
-### Design spec
-- **Background:** `#09090b` (zinc-950)
-- **Heading:** Bricolage Grotesque 700 — first word of title in `#2563eb`, rest in `#fafafa`
-- **Body/badges/meta:** Plus Jakarta Sans — `#a1a1aa`
-- **Badges:** `bg #18181b`, `border #27272a`, `text #a1a1aa` — **NEUTRAL, never accent**
-- Layout follows the same meta-bar / `h-px` rule / title / footer strip pattern as the live pages
+**Font loading (hardened):**
+Bricolage Grotesque + Plus Jakarta Sans fetched as `ArrayBuffer` from gstatic CDN at cold-start.
+Wrapped in `try/catch` — if gstatic is unreachable, `fontCache` stores `null` and fonts are
+omitted from `ImageResponse`. Satori falls back to a system font. **The image always renders.**
 
-### Font loading
-Both fonts are fetched as `ArrayBuffer` from Google's gstatic CDN at Edge cold-start
-(`Promise.all`). URLs are pinned to specific version-locked gstatic paths — update them
-if Google ever rotates the URLs (observable as 404 in the rendered image).
-
-### Versioning / cache busting
-- Route path contains `/v1/` — bump `VERSION` in `lib/og-url.ts` to `v2` when the template changes
-- Response header: `Cache-Control: public, max-age=31536000, immutable`
-- Content edits auto-bust via URL param change; template fixes bust via version bump
+**Versioning / cache busting:**
+- `/v1/` in the route path — bump `VERSION` in `lib/og-url.ts` to bust all CDN cache globally
+- `Cache-Control: public, max-age=31536000, immutable`
+- Content edits auto-bust via URL param change
 - No CDN purge ever needed
+
+---
+
+## Project Detail Page — Breadcrumb Navigation
+
+The `← Selected Work` back button has been replaced with a semantic breadcrumb trail:
+
+```tsx
+<nav aria-label="Breadcrumb">
+  <Link href="/">Home</Link>
+  <ChevronRight />
+  <Link href="/projects">Projects</Link>
+  <ChevronRight />
+  <span aria-current="page" title={project.title}>{project.title}</span>
+</nav>
+```
+
+- `Home` and `Projects` are interactive links with hover states
+- Active crumb (`project.title`) uses `aria-current="page"` — no link, full foreground color
+- Title truncates on small screens (`max-w-[160px] sm:max-w-[260px] md:max-w-xs`) with `title` tooltip
+- `Chapter {N}` label remains on the right side of the same meta bar row

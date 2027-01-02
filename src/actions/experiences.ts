@@ -25,6 +25,7 @@ export async function createExperience(data: {
   revalidatePath("/admin/experiences");
   revalidatePath("/experience");
   revalidatePath("/");
+  revalidatePath("/resume");
 }
 
 export async function updateExperience(id: number, data: {
@@ -40,6 +41,7 @@ export async function updateExperience(id: number, data: {
   revalidatePath("/admin/experiences");
   revalidatePath("/experience");
   revalidatePath("/");
+  revalidatePath("/resume");
 }
 
 export async function deleteExperience(id: number) {
@@ -49,4 +51,5 @@ export async function deleteExperience(id: number) {
   revalidatePath("/admin/experiences");
   revalidatePath("/experience");
   revalidatePath("/");
+  revalidatePath("/resume");
 }

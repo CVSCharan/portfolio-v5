@@ -9,10 +9,27 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    
-    # Needs a mock DATABASE_URL to build Next.js (Prisma Next will skip DB queries at build if dynamic, or try to emit the contract)
+    timeout-minutes: 35
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: portfolio_test
+          POSTGRES_USER: portfolio_local
+          POSTGRES_PASSWORD: fixture_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portfolio_local -d portfolio_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
     env:
-      DATABASE_URL: "postgres://mock:mock@localhost:5432/mock?sslmode=disable"
+      HUSKY: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: "postgres://portfolio_local:fixture_only@127.0.0.1:5432/portfolio_test"
       NEXTAUTH_SECRET: "mock-secret-for-ci-builds"
 
     steps:
@@ -22,14 +39,22 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: 20
+        node-version: 22
         cache: 'npm'
 
     - name: Install dependencies
-      run: npm ci
+      run: npm ci --ignore-scripts
+
+    - name: Block moderate and higher production and build-tool advisories
+      run: npm audit --audit-level=moderate
 
     - name: Emit Prisma Contract
       run: npm run contract:emit
+
+    - name: Initialize disposable portfolio fixtures
+      run: |
+        npx --no-install prisma db init --yes
+        psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -f e2e/fixtures.sql
 
     - name: Run Linter
       run: npm run lint
@@ -41,11 +66,30 @@ jobs:
       run: npm run test
 
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps chromium
+      run: npx playwright install --with-deps chromium firefox webkit
+
+    - name: Check Firefox startup without the app
+      id: firefox_smoke
+      timeout-minutes: 2
+      run: |
+        node --input-type=module <<'JS'
+        import { firefox } from 'playwright';
+        const browser = await firefox.launch();
+        try {
+          const page = await browser.newPage();
+          await page.goto('data:text/html,<title>smoke</title>');
+          if (await page.title() !== 'smoke') throw Error('Blank Firefox probe failed');
+        } finally {
+          await browser.close();
+        }
+        JS
 
     - name: Run E2E Tests (Playwright)
+      if: success() || failure() && steps.firefox_smoke.outcome == 'failure'
       # Playwright will run `npm run build && npm run start` automatically per playwright.config.ts
-      run: npx playwright test
+      env:
+        PLAYWRIGHT_HTML_OPEN: never
+      run: npx playwright test --reporter=line,html
 
     - name: Upload Playwright Report
       if: always()
@@ -53,4 +97,4 @@ jobs:
       with:
         name: playwright-report
         path: playwright-report/
-        retention-days: 15
+        retention-days: 5

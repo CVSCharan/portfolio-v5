@@ -1,9 +1,5 @@
-"use client";
-
 import { ArrowUpRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { ChapterHero } from "./ChapterHero";
-import { useMotionPresets } from "@/lib/motion";
 
 interface Certification {
   id: number;
@@ -14,16 +10,11 @@ interface Certification {
 }
 
 export function CredentialsClient({ certifications }: { certifications: Certification[] }) {
-  const { scrollFadeUp } = useMotionPresets();
-
   return (
     <div className="-mx-5 md:-mx-10 bg-background overflow-x-hidden">
       <ChapterHero
-        chapter="03"
-        metaLabel="Credentials"
-        titlePrefix="Trophy Room"
-        titleAccent="."
-        description="A comprehensive list of professional certifications and verified credentials documenting my continuous learning journey."
+        titlePrefix="Credentials"
+        description="Certifications and courses, with verification links where available."
       />
 
       {/* ════════════════════════════════════════════════════
@@ -31,24 +22,24 @@ export function CredentialsClient({ certifications }: { certifications: Certific
       ════════════════════════════════════════════════════ */}
       <section className="w-full px-5 sm:px-10 xl:px-16 py-16 md:py-24 pb-24">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certifications.map((cert, i) => (
-            <motion.div
+          {certifications.map((cert) => (
+            <article
               key={cert.id}
-              {...scrollFadeUp((i % 3) * 0.1)}
               className="group flex flex-col justify-between p-6 md:p-8 rounded-2xl border border-border bg-card hover:bg-muted/50 transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-label text-muted-foreground">{cert.issuer}</span>
                 </div>
-                <h3 className="text-xl font-medium text-foreground tracking-tight leading-snug">
+                <h2 className="text-xl font-medium text-foreground tracking-tight leading-snug">
                   {cert.title}
-                </h3>
+                </h2>
               </div>
               <div className="mt-10 flex items-center justify-between border-t border-border/50 pt-4">
                 <span className="text-sm text-muted-foreground">{cert.date}</span>
                 {cert.url && (
                   <a 
+                    aria-label={`Verify ${cert.title}`}
                     href={cert.url} 
                     target="_blank" 
                     rel="noopener noreferrer"
@@ -59,7 +50,7 @@ export function CredentialsClient({ certifications }: { certifications: Certific
                   </a>
                 )}
               </div>
-            </motion.div>
+            </article>
           ))}
         </div>
       </section>

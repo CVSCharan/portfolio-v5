@@ -5,33 +5,23 @@ import { usePathname } from "next/navigation";
 
 export function PageTracker() {
   const pathname = usePathname();
-  const hasTracked = useRef(new Set<string>());
+  const lastTrackedPath = useRef<string | null>(null);
 
   useEffect(() => {
-    // Only track if we haven't tracked this path yet to prevent dev double-firing
-    if (pathname && !hasTracked.current.has(pathname)) {
-      hasTracked.current.add(pathname);
-
-      const trackPageView = async () => {
-        try {
-          await fetch("/api/analytics/pageview", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              path: pathname,
-              referrer: document.referrer,
-              userAgent: navigator.userAgent,
-            }),
-          });
-        } catch (error) {
-          console.error("Failed to track page view:", error);
-        }
-      };
-
-      trackPageView();
-    }
+    if (process.env.NODE_ENV !== "production" || !pathname || lastTrackedPath.current === pathname) return;
+    lastTrackedPath.current = pathname;
+    void fetch("/api/analytics/pageview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        path: pathname,
+        referrer: document.referrer ? new URL(document.referrer).origin : null,
+        userAgent: navigator.userAgent,
+      }),
+      keepalive: true,
+    }).catch(() => {
+      // Analytics should not interfere with navigation.
+    });
   }, [pathname]);
 
   return null;

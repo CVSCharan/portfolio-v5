@@ -1,6 +1,6 @@
 # Project Plan — CVS Charan Portfolio v5
 
-> **Last updated:** 2026-09-03  
+> **Last updated:** 2026-09-13  
 > See `docs/design.md` for the full design system reference.  
 > See `docs/rag-chatbot.md` for the AI chatbot specification.
 
@@ -71,7 +71,49 @@
 
 ---
 
+### Dynamic Project Covers & OG Hardening (2026-09-12)
+- [x] **Three-tier cover fallback chain** — `imageUrl` → `cachedScreenshotUrl` → `projectOgUrl()` in `projectCoverUrl()`
+- [x] **Microlink screenshot helper** (`lib/microlink.ts`) — `waitUntil: networkidle0` + `waitForTimeout: 3000` to avoid JS preloader bug ("black rectangle")
+- [x] **Admin-triggered screenshot regeneration** (`app/actions/screenshotActions.ts`) — never on page load
+- [x] **Prisma schema** — additive `cachedScreenshotUrl String?` + `screenshotUpdatedAt DateTime?` on `Project`
+- [x] **Admin UI** — "Regenerate Screenshot" button in Project form
+- [x] **OG tag encoding fix** — switched from comma-joined `?tags=` to HTTP array convention `?tag=React&tag=Node`. Read with `getAll("tag")` — fixes asymmetric encode/decode bug for tags containing commas
+- [x] **OG font loading hardened** — `try/catch` around gstatic fetch; `null` fonts omit from `ImageResponse`; Satori system-font fallback ensures image always renders
+- [x] **OG title clamp** — `-webkit-line-clamp: 3` on title; confirmed 2-line clamp on description enforced in Satori render
+
+### Editorial Animation Overhaul (2026-09-13)
+- [x] **Motion philosophy** — replaced bouncy spring (`stiffness: 200, damping: 20`) with smooth cubic-bezier `[0.25, 0.1, 0.25, 1]` at 550ms
+- [x] **Featured cards** — pure opacity dissolve (no `y` translation); deepened parallax ±8%; 120ms stagger
+- [x] **FlickerNumber micro-animation** — digit-flicker on index counter (`01`, `02`…) fires once on card entry
+- [x] **Featured card hover accent** — 2px left-edge `bg-secondary` line grows from bottom on hover
+- [x] **Grid cards** — `scale: 0.98 → 1` + fade ("materialises"); 80ms stagger; `scale-[1.03] + brightness-105` image hover
+- [x] **Filter bar + section headings** — pure opacity fade, no y-translation
+
+### Project Detail Page (2026-09-13)
+- [x] **Breadcrumb navigation** — replaced `← Selected Work` back button with `Home / Projects / [Title]` breadcrumb trail with `aria-label`, `aria-current="page"`, and responsive truncation
+
+---
+
 ## Planned
+
+### Design Audit — Phase 1 (Critical Fixes, 2026-09-25)
+- [x] **Stale meta copy** — corrected `2024 · India` → `2026 · India` in HomeClient hero meta bar
+- [x] **Bento availability dot color** — corrected `bg-secondary` → `bg-green-500/400`. Reason: `--secondary` is theme-dependent (blue in light, neon-green in dark), so the dot rendered blue in light mode with no semantic meaning as a status indicator. Fixed to theme-independent semantic green.
+- [x] **Bento tile motion** — changed `y: 18 → 0` entry animations to pure `opacity: 0 → 1` dissolve (matches established featured-card motion principle)
+- [x] **Contact form** — wired to `contactActions.ts` server action with success/error state UI
+- [ ] ~~Conversion funnel: CollaborateCTA to Experience + Skills~~ **REJECTED** — reverses the explicit "Home + Projects only" CTA consolidation decision
+- [ ] ~~Ghost number opacity standardise to 0.06~~ **REJECTED** — audit figures (0.04/0.06) were both wrong; code confirms both components at `0.08`; no change warranted
+
+### Design Audit — Phase 2 (UX Debt)
+- [ ] Nav collapse UX — retain page context when island shrinks on scroll (verify current behaviour in browser first)
+- [ ] Skill project-count badge — add "projects →" label next to bare number
+- [ ] Skill icon fallback — consistent pill width when `getIcon()` returns null
+
+### Design Audit — Phase 3 (Visual Depth — scrutinise before actioning)
+- [ ] About page — avatar/photo in ChapterHero right side
+- [ ] Bento grid — variable tile weights (featured project dominant), strict neutral-color only
+- [ ] **Stats display numbers**: keep `text-secondary` (v3 deliberate exception); do not change unless explicitly re-decided
+- [ ] Hero right-side element — **evaluate against subtraction-first restraint thesis before adding any decoration**; grain texture and floating card cluster proposals are on hold pending that assessment
 
 ### Deployment
 - [ ] Vercel production deploy
@@ -99,3 +141,17 @@
 | 2026-09-08 | Fix ghost number overlaps | Hardcoded explicit wrap padding `pr-12 md:pr-48` and opacity `0.08` across all hero titles |
 | 2026-09-08 | Fix mobile admin fields | `AdminBlogForm` switched to `grid-cols-1 md:grid-cols-2` for mobile text input stacking |
 | 2026-09-08 | Admin Sidebar responsive strategy | Retained `w-64` locked width as admin panel is considered desktop-first scope for now |
+| 2026-09-12 | Three-tier cover fallback chain | Always renders something — manual > cached screenshot > OG card. Never a broken image. |
+| 2026-09-12 | Admin-triggered screenshots only | Protects Microlink 25/day free quota; prevents live per-visitor API calls |
+| 2026-09-12 | Microlink `networkidle0` + 3s wait | Fixes JS preloader "black rectangle" bug — waits for animations to finish before capture |
+| 2026-09-12 | Tag params: `?tag=` repeated over `?tags=csv` | Eliminates asymmetric encode/decode bug for tags containing commas (C++, C#, etc.) |
+| 2026-09-12 | OG font loading with try/catch | gstatic CDN is a live dependency; graceful fallback to system font means image always renders |
+| 2026-09-13 | Smooth cubic-bezier over spring transition | Spring (stiffness 200, damping 20) felt mechanical; eased curve is invisible polish |
+| 2026-09-13 | Pure opacity dissolve for featured cards | `y` translation on entry feels templated; dissolve feels editorial and authoritative |
+| 2026-09-13 | Breadcrumb over back button on detail pages | Breadcrumbs provide full context and are semantically correct; back button has no ancestry signal |
+| 2026-09-25 | Bento tile motion → pure opacity dissolve | `y: 18→0` on bento scroll entry violated editorial motion principle — same reason featured cards use dissolve |
+| 2026-09-25 | Bento availability dot → green only | Was `bg-secondary`; root cause is theme-dependency not accent-scarcity: `--secondary` is blue in light mode, no semantic "available" meaning. Fixed to theme-independent `bg-green-500/400`. |
+| 2026-09-25 | Stats numbers `text-secondary` — preserved | Audit called it a violation; rejected — it was an explicit v3 exception, signed off, confirmed live. One-accent rule governs headlines, not bento stat numbers. |
+| 2026-09-25 | Ghost number opacity — no change warranted | Audit claimed 0.04 or 0.06; code verified both `HomeClient` and `ChapterHero` at `0.08`. No inconsistency existed; change reverted. |
+| 2026-09-25 | CollaborateCTA additions — reverted | Added to Experience + Skills in error; reversed the "Home + Projects only" CTA rule established and reinforced multiple times. |
+| 2026-09-25 | Contact form wired to server action | `action="#"` form was non-functional. Replaced with `contactActions.ts` + success/error UI. Sends via Resend if `RESEND_API_KEY` set; dev-console fallback otherwise. |

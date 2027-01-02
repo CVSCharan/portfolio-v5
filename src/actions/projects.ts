@@ -85,6 +85,10 @@ function revalidateAll() {
   revalidatePath("/projects");
   revalidatePath("/projects/[slug]", "page");
   revalidatePath("/");
+  revalidatePath("/lab");
+  revalidatePath("/skills");
+  revalidatePath("/resume");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function createProject(data: ProjectInput) {

@@ -39,12 +39,8 @@ export default function LabClient({
           HERO
       ════════════════════════════════════════════════════ */}
       <ChapterHero
-        chapter="08"
-        metaLabel="Experiments"
-        titlePrefix="The "
-        titleAccent="Lab."
-        description="A collection of technical work-in-progress, raw implementations, and unpolished experiments. Not meant for production, just for learning."
-        prefersReducedMotion={prefersReducedMotion}
+        titlePrefix="Lab"
+        description="Experiments and prototypes in progress."
       />
 
       {/* ════════════════════════════════════════════════════
@@ -59,8 +55,8 @@ export default function LabClient({
               {experiments.map((proj, index) => (
                 <motion.article
                   key={proj.id}
-                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                  whileInView={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  initial={prefersReducedMotion ? false : { y: 10 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true, margin: "150px" }}
                   transition={{
                     ...springTransition,
@@ -87,11 +83,12 @@ export default function LabClient({
                   ) : (
                     <Link
                       href={`/projects/${proj.slug}`}
+                      aria-label={proj.title}
                       className="h-40 w-full bg-muted/40 border-b border-border/50 flex items-center justify-center block shrink-0"
                     >
                       <span
-                        className="text-headline text-muted-foreground/30"
-                        
+                        aria-hidden="true"
+                        className="text-headline text-muted-foreground"
                       >
                         {proj.title.slice(0, 2).toUpperCase()}
                       </span>
@@ -127,7 +124,7 @@ export default function LabClient({
                           </span>
                         ))}
                         {proj.techStack.length > 4 && (
-                          <span className="badge text-muted-foreground/60">
+                          <span className="badge text-muted-foreground">
                             +{proj.techStack.length - 4}
                           </span>
                         )}

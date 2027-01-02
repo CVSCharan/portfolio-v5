@@ -1,16 +1,17 @@
 import { db } from "@/src/prisma/db";
 
-export async function retrieve(question: string, limit: number = 4): Promise<string> {
+export async function retrieve(question: string, limit: number = 4): Promise<string | null> {
   if (!process.env.GOOGLE_AI_API_KEY) {
     throw new Error("GOOGLE_AI_API_KEY is missing");
   }
 
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${process.env.GOOGLE_AI_API_KEY}`, {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GOOGLE_AI_API_KEY },
     body: JSON.stringify({
       model: "models/gemini-embedding-001",
       content: { parts: [{ text: question }] },
+      outputDimensionality: 768,
     }),
   });
 
@@ -28,7 +29,23 @@ export async function retrieve(question: string, limit: number = 4): Promise<str
   try {
     const plan = db.raw.sql`
       SELECT "content", "sourceType"
-      FROM "portfolio_embeddings"
+      FROM "portfolio_embeddings" AS e
+      WHERE (
+        e."sourceType" <> 'project' OR EXISTS (
+          SELECT 1 FROM public."project" AS p
+          WHERE p."id"::text = e."sourceId" AND p."isActive"
+        )
+      ) AND (
+        e."sourceType" <> 'blog' OR EXISTS (
+          SELECT 1 FROM public."blogPost" AS b
+          WHERE b."id"::text = e."sourceId" AND b."published"
+        )
+      ) AND (
+        e."sourceType" <> 'user' OR EXISTS (
+          SELECT 1 FROM public."user" AS u
+          WHERE u."id"::text = e."sourceId" AND u."email" = ${"charan.cvs@gmail.com"}
+        )
+      )
       ORDER BY "embedding" <=> ${vectorString}::vector
       LIMIT ${limit}
     `.returnsRow({
@@ -39,11 +56,11 @@ export async function retrieve(question: string, limit: number = 4): Promise<str
     results = await db.runtime().query(plan).toArray();
   } catch (error) {
     console.warn("RAG Retrieve error (table may not exist or pgvector not set up):", error);
-    return "Context currently unavailable.";
+    return null;
   }
 
   if (!results || results.length === 0) {
-    return "No relevant context found.";
+    return null;
   }
 
   const contextParts = results.map(row => `[Source: ${String(row.sourceType).toUpperCase()}]\n${String(row.content)}`);

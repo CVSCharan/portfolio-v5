@@ -1,3 +1,4 @@
+import { productionOrigin } from "@/lib/site-url";
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 
@@ -114,7 +115,7 @@ export async function GET(req: NextRequest) {
               letterSpacing: "0.05em",
             }}
           >
-            charan-cvs.dev
+            {new URL(productionOrigin).hostname}
           </span>
         </div>
 

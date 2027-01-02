@@ -69,11 +69,8 @@ export default function BlogClient({
   return (
     <div className="-mx-5 md:-mx-10 bg-background overflow-x-hidden">
       <ChapterHero
-        chapter="07"
-        metaLabel="Writings"
-        titlePrefix="Signal"
-        titleAccent="."
-        description="Essays, tutorials, and deep dives on building modern AI systems, full-stack engineering, and the spaces in between."
+        titlePrefix="Writing"
+        description="Notes on building software, working with data, and integrating AI."
       />
 
       <section className="w-full border-t border-border px-5 sm:px-10 xl:px-16 py-16 md:py-24">

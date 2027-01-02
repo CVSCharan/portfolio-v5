@@ -13,7 +13,7 @@ export async function getPaginatedBlogs(skip: number, take: number, tag?: string
 }
 
 export async function getUniqueTags() {
-  const blogs = await db.orm.public.BlogPost.all();
+  const blogs = await db.orm.public.BlogPost.where({ published: true }).select("tags").all();
   const tags = new Set<string>();
   for (const blog of blogs) {
     for (const tag of blog.tags || []) {

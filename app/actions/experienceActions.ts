@@ -35,6 +35,9 @@ export async function addExperience(data?: any) {
     order: data?.order ?? 999,
   });
   revalidatePath("/admin/experience");
+  revalidatePath("/resume");
+  revalidatePath("/experience");
+  revalidatePath("/");
   return result;
 }
 
@@ -58,6 +61,9 @@ export async function updateExperience(id: number, data: any) {
     highlights: highlightsArray,
   });
   revalidatePath("/admin/experience");
+  revalidatePath("/resume");
+  revalidatePath("/experience");
+  revalidatePath("/");
 }
 
 export async function deleteExperience(id: number) {
@@ -66,6 +72,9 @@ export async function deleteExperience(id: number) {
 
   await db.orm.public.Experience.where({ id }).delete();
   revalidatePath("/admin/experience");
+  revalidatePath("/resume");
+  revalidatePath("/experience");
+  revalidatePath("/");
 }
 
 export async function reorderExperience(
@@ -80,4 +89,7 @@ export async function reorderExperience(
     });
   }
   revalidatePath("/admin/experience");
+  revalidatePath("/resume");
+  revalidatePath("/experience");
+  revalidatePath("/");
 }

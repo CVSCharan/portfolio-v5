@@ -1,13 +1,11 @@
+import { portfolioDatabaseUrl } from "../../lib/database-url";
 import { db } from "./db";
 
 async function main() {
+  portfolioDatabaseUrl("maintenance");
   console.log("Seeding data...");
 
-  const admin = await db.orm.public.Admin.create({
-    username: "admin",
-    password: "$2a$10$wYZkO411L4Q8w8n/4/fV2OTp.q0pQ.Qo4t/G9R/5xO4.n32p/R4q6", // admin123
-  });
-  console.log({ admin });
+  // Create administrator accounts separately with a unique password.
 
   // Skipping mock project seeding as we migrated real projects
   console.log("Projects seeded (skipped mock, real projects are migrated).");
@@ -61,4 +59,7 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+main().catch(() => {
+  console.error("Local seed failed");
+  process.exitCode = 1;
+});

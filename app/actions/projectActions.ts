@@ -7,6 +7,13 @@ import { authOptions } from "@/src/lib/auth";
 import { db } from "@/src/prisma/db";
 import { revalidatePath } from "next/cache";
 
+function revalidateProjectPages() {
+  for (const path of ["/admin/projects", "/", "/projects", "/lab", "/skills", "/resume", "/sitemap.xml"]) {
+    revalidatePath(path);
+  }
+  revalidatePath("/projects/[slug]", "page");
+}
+
 export async function getProjects() {
   const session = await getServerSession(authOptions);
   if (!session) throw new Error("Unauthorized");
@@ -40,7 +47,7 @@ export async function addProject(data?: any) {
     isExperiment: data?.isExperiment || false,
     order: data?.order ?? 999
   });
-  revalidatePath("/admin/projects");
+  revalidateProjectPages();
   return result;
 }
 
@@ -69,7 +76,7 @@ export async function updateProject(id: number, data: any) {
     imageUrl: data.imageUrl || null,
     isExperiment: data.isExperiment || false
   });
-  revalidatePath("/admin/projects");
+  revalidateProjectPages();
 }
 
 export async function deleteProject(id: number) {
@@ -77,7 +84,7 @@ export async function deleteProject(id: number) {
   if (!session) throw new Error("Unauthorized");
 
   await db.orm.public.Project.where({ id }).delete();
-  revalidatePath("/admin/projects");
+  revalidateProjectPages();
 }
 
 export async function reorderProjects(updates: { id: number; order: number }[]) {
@@ -87,47 +94,5 @@ export async function reorderProjects(updates: { id: number; order: number }[]) 
   for (const update of updates) {
     await db.orm.public.Project.where({ id: update.id }).update({ order: update.order });
   }
-  revalidatePath("/admin/projects");
-}
-
-export async function getPaginatedTemplates(skip: number, take: number, tech?: string | null) {
-  const plan = db.sql.public.project
-    .select(
-      "id",
-      "title",
-      "slug",
-      "description",
-      "fullDescription",
-      "techStack",
-      "highlights",
-      "githubUrls",
-      "demoUrl",
-      "imageUrl",
-      "category",
-      "isActive",
-      "isFeatured",
-      "isExperiment",
-      "order",
-      "createdAt"
-    )
-    .where((f, fns) => {
-      if (tech) {
-        return fns.and(
-          fns.eq(f.isFeatured, false),
-          fns.eq(f.isExperiment, false),
-          fns.raw`${tech} = ANY(${f.techStack})`.returns("pg/bool@1")
-        );
-      }
-      return fns.and(
-        fns.eq(f.isFeatured, false),
-        fns.eq(f.isExperiment, false)
-      );
-    })
-    .orderBy((f) => f.order, { direction: "asc" })
-    .limit(take)
-    .offset(skip)
-    .build();
-
-  const results = await (db.runtime() as any).query(plan);
-  return results as any;
+  revalidateProjectPages();
 }
