@@ -8,7 +8,7 @@ Future scope and milestones beyond the active S2 sprint.
 |---|---|---|
 | S1 — Security remediation | Dependency + DB isolation fixes | Local GO |
 | S2 — Release qualification | Browser, DB, deps, SEO, ECC, docs, draft PR | In progress |
-| S3 — Release acceptance | Independent review + owner approval | Pending |
+| S3 — Release acceptance | Independent review + owner approval | In progress — lockfile remediation complete; DB identity BLOCKED; Vercel preview pending `@effect` peer dep resolution |
 | Production promotion | Deploy reviewed SHA to production | NO-GO |
 
 ## Post-release backlog (from audits)

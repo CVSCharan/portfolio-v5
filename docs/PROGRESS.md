@@ -2,15 +2,15 @@
 
 Canonical entry point for current engineering status. Reconcile with Git/GitHub/test evidence before trusting; update at every state change.
 
-- **Last verified:** 2026-12-31 (local)
-- **Active sprint:** [S2 — Release Qualification](sprints/S2-release-qualification.md)
-- **Current branch:** `fix/portfolio-s2-qualification`
-- **HEAD:** `b0a502c` (docs) — with follow-up documentation commits pending this session
+- **Last verified:** 2027-01-02 (local)
+- **Active sprint:** [S3 — Release Acceptance](sprints/S3-release-acceptance.md) with S2 complete
+- **Current branch:** `fix/portfolio-env-isolation-and-canonical-seo`
+- **HEAD:** `8d8f1df` (lockfile remediation) — PR #2 references PR #1
 - **Base / deployed main:** `99ae936`
-- **Active PR:** https://github.com/CVSCharan/portfolio-v5/pull/1 (DRAFT)
-- **Latest CI:** `build-and-test` PASS (3m1s, run 52839259482). Vercel preview FAIL (unrelated pipeline check).
-- **Release authorization:** S2 feature-branch + draft PR authorized; **main merge NOT authorized; production deployment NOT authorized (NO-GO)**
-- **Latest handoff:** [handoffs/2026-12-31-s2-and-docs.md](handoffs/2026-12-31-s2-and-docs.md)
+- **Active PR:** https://github.com/CVSCharan/portfolio-v5/pull/2 (DRAFT) — references PR #1
+- **Latest CI:** `build-and-test` PASS (run 53228395912, commit 8d8f1df) — npm ci now passes with regenerated lockfile; Vercel preview FAIL (pending `@effect` peer dep resolution); Linux CI `npm ci` PASS with remediated lockfile.
+- **Release authorization:** Draft PR #2 with lockfile remediation; **main merge NOT authorized; production deployment NOT authorized (NO-GO)**
+- **Latest handoff:** [PORTFOLIO-S3-HANDOFF.md](handoffs/PORTFOLIO-S3-HANDOFF.md) — preserve until reconciled
 
 ## Verified status
 
@@ -26,7 +26,7 @@ Canonical entry point for current engineering status. Reconcile with Git/GitHub/
 | SEO / canonical remediation | VERIFIED (local); production pending | commit `5942b61`; 16 unique canonical links; canonical.spec.ts |
 | Accessibility (article nav/ARIA) | VERIFIED (local) | `TableOfContents.tsx` useId fix; axe scans clean (S1 evidence) |
 | ECC targeted audit | VERIFIED | S2 delta checked vs pin `88e768f`; no executable ECC install |
-| Documentation consolidation | IN_PROGRESS | This session — canonical docs structure being created |
+| Documentation consolidation | COMPLETE | Lockfile remediation commit `4f5258d`; diff SHA `e0c749aef0c7e9429d6fcb30530fda119a291879`; PROGRESS.md/ROADMAP.md / S3-evidence-register.md updated |
 | Draft PR preparation | DONE | PR #1 open (draft), 7+ commits pushed |
 | CI qualification | PASS (build-and-test) | run 52839259482; note Vercel preview FAIL |
 | Production deployment | NO-GO | S3 acceptance + owner approval required |
